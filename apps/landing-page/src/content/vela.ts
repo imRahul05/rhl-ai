@@ -8,7 +8,7 @@ export const VELA = {
   logo: '/products/vela/logo.png',
   tagline: 'Your MacBook notch, upgraded for AI workflows.',
   summary:
-    'A ~1.5 MB native Swift 6 notch companion for macOS. Auto-connects to Claude Code, Antigravity & Codex CLI with 1-click Notch & Phone approvals, runs on-device Apple Intelligence, and expands with 7 opt-in plugins including an on-device Meeting Transcriber → Apple Notes.',
+    'A ~1.5 MB native Swift 6 notch companion for macOS. Auto-connects to Claude Code, Antigravity & Codex CLI with 1-click Notch & Phone approvals, includes a built-in Ask bar powered by on-device Apple Intelligence, and expands with opt-in plugins including an on-device Meeting Transcriber → Apple Notes.',
   repo: 'https://github.com/imRahul05/vela',
   download: 'https://github.com/imRahul05/vela/releases/latest/download/Vela.dmg',
   platform: 'macOS 26+ · Apple Silicon · Native Swift 6 & SwiftUI',
@@ -69,11 +69,11 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
     tag: 'PLUGIN 01',
     name: 'Meeting Transcriber → Apple Notes',
     summary:
-      'Auto-detects Zoom, Google Meet, Microsoft Teams, FaceTime & Slack Huddles. Captures You (Mic) + Meeting (System Audio, works with AirPods) 100% on-device—no bot joins your call—and saves AI-summarized notes straight into Apple Notes.',
+      'Auto-detects Zoom, Google Meet, Microsoft Teams, FaceTime & Slack Huddles. Captures You (Hardware AEC Mic) + Meeting (System Audio, works with AirPods) 100% on-device with ★ Highlights, Standup/1:1/Interview templates, and optional Speaker Diarization—saving structured notes straight into Apple Notes.',
     highlights: [
-      'Works with earphones/AirPods via ScreenCaptureKit + AVAudioEngine',
+      'Works with earphones/AirPods + hardware echo cancellation & silence turn splitting',
       'Built for 1-hour+ calls: 50s speech rotation, chunked AI summary & crash checkpoints',
-      'Saves formatted notes to Apple Notes (Vela Meetings) + local Markdown backup',
+      'Opt-in Speaker Diarization plugin splits remote voices into Speaker 1 / 2 / 3 (0 KB)',
     ],
   },
   {

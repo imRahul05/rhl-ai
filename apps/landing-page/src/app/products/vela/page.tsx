@@ -240,6 +240,41 @@ export default function VelaPage(): React.JSX.Element {
                 <Spotlight className="rounded-lg border border-border bg-card p-6">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                      Built-In Ask Bar · On-Device Apple Intelligence
+                    </p>
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400">
+                      <Sparkles className="size-3" aria-hidden="true" />
+                      FoundationModels
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                    Ask questions &amp; run commands right inside your notch
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    On Macs with Apple Intelligence enabled, open the Ask tab (or Cleaner Q&amp;A)
+                    to ask questions in plain English, launch URLs in any browser, condense verbose
+                    agent logs, and turn 1-hour meeting transcripts into structured Apple Notes—100%
+                    on-device with zero API keys, and fast deterministic fallbacks on Macs without
+                    it.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-muted-foreground">
+                    <span className="rounded-md border border-border bg-muted/40 px-2.5 py-1">
+                      &ldquo;Open localhost:3000 in Brave&rdquo;
+                    </span>
+                    <span className="rounded-md border border-border bg-muted/40 px-2.5 py-1">
+                      &ldquo;What&rsquo;s using the most disk space?&rdquo;
+                    </span>
+                    <span className="rounded-md border border-border bg-muted/40 px-2.5 py-1">
+                      &ldquo;Focus Claude Code&rdquo;
+                    </span>
+                  </div>
+                </Spotlight>
+              </Reveal>
+
+              <Reveal delay={0.14}>
+                <Spotlight className="rounded-lg border border-border bg-card p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
                       Opt-In Phone Companion · $0 Infrastructure
                     </p>
                     <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-500">
@@ -251,9 +286,9 @@ export default function VelaPage(): React.JSX.Element {
                     Local Wi-Fi QR dashboard + encrypted 5G push alerts
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    Scan once on Wi-Fi to mirror live agent status and Smart Clipboard on your
-                    phone, or enable free 5G alerts via Telegram, ntfy.sh, Tailscale, or a dynamic
-                    multi-user Vercel relay where your AES-256 key never leaves your phone.
+                    Scan once on Wi-Fi to mirror live agent status, approve/deny Claude Code
+                    prompts, and access Smart Clipboard on your phone—or enable free 5G alerts via
+                    Telegram, ntfy.sh, Tailscale, or an E2E AES-256-GCM encrypted Vercel relay.
                   </p>
                 </Spotlight>
               </Reveal>
