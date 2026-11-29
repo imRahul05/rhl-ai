@@ -13,7 +13,13 @@ import {
 import { IsoVela } from '@/components/home/iso-vela';
 import { Reveal } from '@/components/motion/reveal';
 import { Spotlight } from '@/components/motion/spotlight';
-import { VELA, VELA_FEATURES, VELA_INSTALL, VELA_PLUGINS } from '@/content/vela';
+import {
+  VELA,
+  VELA_FEATURES,
+  VELA_FIRST_MINUTE,
+  VELA_INSTALL,
+  VELA_PLUGINS,
+} from '@/content/vela';
 
 export const metadata: Metadata = {
   title: 'Vela — native macOS notch companion & plugin hub · RHL AI',
@@ -137,6 +143,50 @@ export default function VelaPage(): React.JSX.Element {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* First 60 Seconds Quick-Start Strip */}
+      <section aria-labelledby="first-minute-title" className="border-b border-border py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="label">
+                  <span className="text-primary">Quick Start</span> — Your first 60 seconds
+                </p>
+                <h2 id="first-minute-title" className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  No manual needed—Vela guides you inside the notch.
+                </h2>
+              </div>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                Built-in 3-step tour · Drag-to-resize · Notch / Square / Pill
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {VELA_FIRST_MINUTE.map((item, idx) => (
+              <Reveal key={item.step} delay={idx * 0.05}>
+                <div className="flex h-full flex-col rounded-lg border border-border bg-card/70 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-primary">
+                      STEP {item.step}
+                    </span>
+                    <span className="rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      {item.shortcut}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-base font-semibold tracking-tight text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {item.detail}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Section 01: Asymmetric Visual Showcase */}

@@ -138,9 +138,40 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
 ];
 
+export interface VelaQuickStep {
+  readonly step: string;
+  readonly title: string;
+  readonly shortcut: string;
+  readonly detail: string;
+}
+
+export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
+  {
+    step: '01',
+    title: 'Launch & auto-connect',
+    shortcut: 'Zero config',
+    detail:
+      'Open Vela.app once—Setup auto-detects Claude Code, Antigravity & Codex CLI, then opens an interactive 3-step tour inside your notch.',
+  },
+  {
+    step: '02',
+    title: 'Click the notch or press ⌃⌥Space',
+    shortcut: 'Swipe · ⌘1–⌘7',
+    detail:
+      'Switch between live AI agents, Browsers, and the on-device Apple Intelligence Ask bar using two-finger trackpad swipes or ⌘1–⌘7.',
+  },
+  {
+    step: '03',
+    title: 'Add plugins & customize shape',
+    shortcut: '+ Plugins · Resize',
+    detail:
+      'Click + right inside the tab bar to toggle Meeting Transcriber, Clipboard, or Dev Ports—or pick Notch / Square / Floating Pill and drag the corner to resize.',
+  },
+];
+
 export const VELA_INSTALL: string[] = [
   'Download Vela.dmg (~1.5 MB) and drag Vela.app into Applications.',
   'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
   'Vela auto-detects Claude Code, Antigravity & Codex CLI and connects hooks non-destructively while preserving your existing settings.',
-  'Press ⌃⌥Space anytime to open the hub (swipe or ←/→ to switch tabs), or toggle opt-in plugins from Menubar ✦ → Plugins.',
+  'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',
 ];
