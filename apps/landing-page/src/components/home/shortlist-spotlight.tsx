@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { Magnetic } from '@/components/motion/magnetic';
 import { Reveal } from '@/components/motion/reveal';
+import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import { SHORTLIST, SHORTLIST_FEATURES } from '@/content/shortlist';
 import { IsoMatch } from './iso-match';
 
@@ -59,13 +60,13 @@ export function ShortlistSpotlight(): React.JSX.Element {
 
           <Reveal delay={0.12} className="mt-8 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <a
-                href={SHORTLIST.download}
+              <TrackedDownloadLink
+                slug="shortlist"
                 className="group inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 <Download className="size-4" aria-hidden="true" />
                 Add to Chrome — free
-              </a>
+              </TrackedDownloadLink>
             </Magnetic>
             <Link
               href="/products/shortlist"

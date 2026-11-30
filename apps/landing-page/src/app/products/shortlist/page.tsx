@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight, ChevronRight, Download, ShieldCheck } from 'lucide-react';
 import { IsoMatch } from '@/components/home/iso-match';
 import { Reveal } from '@/components/motion/reveal';
+import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import { SHORTLIST, SHORTLIST_FEATURES, SHORTLIST_INSTALL } from '@/content/shortlist';
 
 export const metadata: Metadata = {
@@ -81,13 +82,13 @@ export default function ShortlistPage(): React.JSX.Element {
               {SHORTLIST.summary}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href={SHORTLIST.download}
+              <TrackedDownloadLink
+                slug="shortlist"
                 className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
               >
                 <Download className="size-4" aria-hidden="true" />
                 Download for Chrome — free
-              </a>
+              </TrackedDownloadLink>
               <ExternalLink href={SHORTLIST.site}>Website</ExternalLink>
               <ExternalLink href={SHORTLIST.repo}>Source on GitHub</ExternalLink>
             </div>
@@ -241,13 +242,13 @@ export default function ShortlistPage(): React.JSX.Element {
                 </li>
               ))}
             </ol>
-            <a
-              href={SHORTLIST.download}
+            <TrackedDownloadLink
+              slug="shortlist"
               className="mt-8 inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               <Download className="size-4" aria-hidden="true" />
               shortlist-extension.zip
-            </a>
+            </TrackedDownloadLink>
           </Reveal>
 
           <Reveal delay={0.08}>

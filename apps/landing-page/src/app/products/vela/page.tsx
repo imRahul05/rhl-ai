@@ -13,6 +13,7 @@ import {
 import { IsoVela } from '@/components/home/iso-vela';
 import { Reveal } from '@/components/motion/reveal';
 import { Spotlight } from '@/components/motion/spotlight';
+import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import {
   VELA,
   VELA_FEATURES,
@@ -109,15 +110,13 @@ export default function VelaPage(): React.JSX.Element {
               {VELA.summary}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href={VELA.download}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TrackedDownloadLink
+                slug="vela"
                 className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
               >
                 <Download className="size-4" aria-hidden="true" />
                 Download Vela.dmg — free
-              </a>
+              </TrackedDownloadLink>
               <ExternalLink href={VELA.repo}>Source on GitHub</ExternalLink>
             </div>
             <p className="mt-5 font-mono text-[11px] text-muted-foreground">
@@ -460,15 +459,13 @@ export default function VelaPage(): React.JSX.Element {
                 </li>
               ))}
             </ol>
-            <a
-              href={VELA.download}
-              target="_blank"
-              rel="noopener noreferrer"
+            <TrackedDownloadLink
+              slug="vela"
               className="mt-8 inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               <Download className="size-4" aria-hidden="true" />
               Vela.dmg
-            </a>
+            </TrackedDownloadLink>
           </Reveal>
 
           <Reveal delay={0.08}>
