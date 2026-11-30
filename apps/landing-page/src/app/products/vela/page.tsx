@@ -343,6 +343,161 @@ export default function VelaPage(): React.JSX.Element {
               </Reveal>
             </div>
           </div>
+
+          {/* Interactive Workflow Visual Cards: 1-Click Agent Handoff + Notch Shape & Resize */}
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Reveal delay={0.16}>
+              <Spotlight className="flex h-full flex-col justify-between rounded-lg border border-border bg-card p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                      Opt-In Agent Handoff · Zero Copy-Paste
+                    </p>
+                    <span className="font-mono text-[11px] text-emerald-500">
+                      Verify · Explain · Continue
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                    1-click context handoff between AI coding agents
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Finished work in Antigravity or hit a limit in Claude? Click{' '}
+                    <span className="font-mono text-foreground">Hand Off</span> on any Activity
+                    card—Vela packages the repo path, secret-redacted{' '}
+                    <span className="font-mono text-foreground">git diff</span>, and session
+                    context, runs read-only Verify/Explain right in the notch, and lets you jump
+                    into the live session with{' '}
+                    <span className="font-mono text-foreground">Resume in Claude / Codex ↗</span>.
+                  </p>
+                </div>
+
+                {/* Stylized Notch Handoff UI Mockup */}
+                <div className="mt-5 space-y-2.5 rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[11px] text-slate-200">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold text-sky-400">Antigravity</div>
+                      <div className="truncate text-xs font-medium text-white">
+                        Auth middleware refactor finished
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-sky-400/40 bg-sky-400/15 px-2.5 py-1 text-[10px] font-semibold text-sky-300">
+                      ⇄ Hand Off
+                    </span>
+                  </div>
+
+                  <div className="rounded-lg border border-white/10 bg-black/50 p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded-full border border-sky-400/40 bg-sky-400/20 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          Verify
+                        </span>
+                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-slate-400">
+                          Explain
+                        </span>
+                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-slate-400">
+                          Continue
+                        </span>
+                      </div>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-sky-300">
+                        📁 Vela · Read-only
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span className="text-slate-500">Send to:</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-white">
+                        <span className="size-1.5 rounded-full bg-orange-400" />
+                        Claude
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-white">
+                        <span className="size-1.5 rounded-full bg-emerald-400" />
+                        Codex
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-white">
+                        <span className="size-1.5 rounded-full bg-amber-400" />
+                        OpenCode
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-white">
+                        <span className="size-1.5 rounded-full bg-sky-400" />
+                        Antigravity
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/25 bg-emerald-500/[0.07] px-3 py-2 text-[10px]">
+                    <span className="text-sky-300">⌄ View Full Output</span>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-300">
+                        Resume in Claude ↗
+                      </span>
+                      <span className="text-slate-400">Copy</span>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+
+            <Reveal delay={0.2}>
+              <Spotlight className="flex h-full flex-col justify-between rounded-lg border border-border bg-card p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                      Custom Notch Appearance · Live Resize
+                    </p>
+                    <span className="font-mono text-[11px] text-sky-400">
+                      Notch · Square · Pill
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                    Reshape &amp; drag-resize your notch to fit your desk
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Click the <span className="font-mono text-foreground">sliders</span> icon in
+                    the notch header to switch between classic <strong>Notch</strong>, sharp{' '}
+                    <strong>Square</strong>, or detached <strong>Floating Pill</strong> (great on
+                    external monitors), pick <strong>Compact / Default / Wide</strong>, or drag the
+                    bottom-right corner freely and double-click to reset.
+                  </p>
+                </div>
+
+                {/* Stylized Notch Shapes + Resize Handle UI Mockup */}
+                <div className="mt-5 space-y-3 rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[10px] text-slate-200">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="flex flex-col items-center rounded-lg border border-sky-400/40 bg-sky-400/10 p-2.5">
+                      <div className="h-5 w-16 rounded-b-xl border border-t-0 border-white/25 bg-black" />
+                      <span className="mt-2 font-semibold text-white">Notch</span>
+                      <span className="text-[9px] text-sky-300">Default</span>
+                    </div>
+                    <div className="flex flex-col items-center rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
+                      <div className="h-5 w-16 rounded-b-sm border border-t-0 border-white/25 bg-black" />
+                      <span className="mt-2 font-semibold text-slate-200">Square</span>
+                      <span className="text-[9px] text-slate-400">Sharp HUD</span>
+                    </div>
+                    <div className="flex flex-col items-center rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
+                      <div className="mt-1 h-4 w-16 rounded-full border border-white/25 bg-black" />
+                      <span className="mt-2 font-semibold text-slate-200">Floating Pill</span>
+                      <span className="text-[9px] text-slate-400">Ext displays</span>
+                    </div>
+                  </div>
+
+                  <div className="relative flex items-center justify-between rounded-lg border border-dashed border-white/20 bg-black/60 px-3 py-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-slate-400">Size:</span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-slate-300">
+                        Compact
+                      </span>
+                      <span className="rounded-full border border-sky-400/40 bg-sky-400/20 px-2 py-0.5 font-semibold text-white">
+                        Default
+                      </span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-slate-300">
+                        Wide
+                      </span>
+                    </div>
+                    <span className="text-[9.5px] text-slate-400">Drag corner ↘</span>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
         </div>
       </section>
 
