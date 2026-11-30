@@ -615,6 +615,81 @@ export default function VelaPage(): React.JSX.Element {
               </Spotlight>
             </Reveal>
           </div>
+
+          {/* Full-Width Visual Card: Universal On-Device Voice Dictation (⌥D) */}
+          <div className="mt-6">
+            <Reveal delay={0.28}>
+              <Spotlight className="rounded-lg border border-border bg-card p-6">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        Opt-In Universal Dictation · ⌥D Anywhere
+                      </p>
+                      <span className="font-mono text-[11px] text-emerald-500">
+                        Neural Speech · 0 KB
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                      Speak in any app—auto-type with on-device Neural Speech
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      Press <span className="font-mono text-foreground">⌥D</span> inside WhatsApp,
+                      Apple Notes, Claude Code, or any browser. Vela uses macOS 26&rsquo;s neural{' '}
+                      <span className="font-mono text-foreground">SpeechAnalyzer</span> (with
+                      automatic Dictation fallback) plus a strictly opt-in{' '}
+                      <strong>Apple Intelligence Polish</strong> toggle that cleans punctuation,
+                      slang, and dev terms 100% locally.
+                    </p>
+                    <div className="mt-4">
+                      <Link
+                        href="/products/vela/demo"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        Test Voice Dictation (⌥D) in the Notch Simulator
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Stylized Universal Dictation Notch HUD Mockup */}
+                  <div className="rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[11px] text-slate-200 lg:col-span-7">
+                    <div className="mx-auto max-w-md overflow-hidden rounded-b-2xl border border-t-0 border-white/15 bg-black shadow-2xl">
+                      <div className="flex items-center justify-between px-3.5 py-2">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/45 bg-red-500/20 px-2 py-0.5 text-[9.5px] text-red-200">
+                            <span className="size-1.5 rounded-full bg-red-400" />
+                            ||||
+                          </span>
+                          <span className="font-sans text-[10.5px] font-semibold text-emerald-300">
+                            Neural
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[10px] font-bold text-black">
+                            Done · ⌥D
+                          </span>
+                          <span className="flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/60">
+                            ✕
+                          </span>
+                        </div>
+                      </div>
+                      <div className="px-4 py-2 font-sans text-xs leading-relaxed text-white/95">
+                        &ldquo;Hey bro, ngl the new Vela dictation in the notch works fr! Can we
+                        ship PR #11 tonight and test it inside WhatsApp and Apple Notes?&rdquo;
+                      </div>
+                      <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-3.5 py-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 font-sans text-[10px] font-semibold text-black">
+                          ✦ AI Polish: On
+                        </span>
+                        <span className="text-[10px] text-white/45">26 words · On-device</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
         </div>
       </section>
 

@@ -160,6 +160,18 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
       'Zero background polling—ticks only while a timer is actively running',
     ],
   },
+  {
+    id: 'vela-dictation',
+    tag: 'PLUGIN 09',
+    name: 'Universal Voice Dictation (⌥D)',
+    summary:
+      'Press ⌥D in any macOS app (WhatsApp, Apple Notes, Claude Code, Terminal, browser) to speak and auto-type with macOS 26 Neural Speech (auto-fallback to Dictation) and strictly opt-in on-device Apple Intelligence polish.',
+    highlights: [
+      'Uses macOS 26 SpeechAnalyzer neural model (0 KB bundled) with instant Dictation fallback',
+      'Camera-safe auto-growing Notch HUD with live word count and 1-click AI Polish toggle',
+      'Auto-pastes into the focused app while preserving your clipboard—100% private on-device',
+    ],
+  },
 ];
 
 export interface VelaQuickStep {

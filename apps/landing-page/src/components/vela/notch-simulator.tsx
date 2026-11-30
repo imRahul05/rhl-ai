@@ -73,6 +73,23 @@ interface BatterySimState {
   readonly fillPercent: number;
 }
 
+interface DictationSimState {
+  readonly active: boolean;
+  readonly phase: 'listening' | 'polishing' | 'typed';
+  readonly text: string;
+  readonly wordCount: number;
+  readonly aiPolish: boolean;
+}
+
+const DICTATION_DEMO_WORDS: readonly string[] = [
+  'hey', 'bro', 'ngl', 'the', 'new', 'vela', 'dictation', 'in', 'the', 'notch',
+  'works', 'fr', 'um', 'can', 'we', 'ship', 'pr', 'eleven', 'tonight', 'and',
+  'test', 'it', 'inside', 'whatsapp', 'and', 'apple', 'notes', 'too',
+];
+
+const DICTATION_POLISHED_TEXT =
+  'Hey bro, ngl the new Vela dictation in the notch works fr! Can we ship PR #11 tonight and test it inside WhatsApp and Apple Notes too?';
+
 const INITIAL_EVENTS: readonly SimEvent[] = [
   {
     id: 'ag-1',
@@ -149,6 +166,15 @@ export function NotchSimulator(): React.JSX.Element {
     fillPercent: 0,
   });
   const batteryTimerRef = useRef<number | null>(null);
+  const [dictationSim, setDictationSim] = useState<DictationSimState>({
+    active: false,
+    phase: 'listening',
+    text: '',
+    wordCount: 0,
+    aiPolish: false,
+  });
+  const dictationIntervalRef = useRef<number | null>(null);
+  const dictationTimeoutRef = useRef<number | null>(null);
   const [plugins, setPlugins] = useState<PluginFlags>({
     handoff: true,
     meet: true,
@@ -232,10 +258,91 @@ export function NotchSimulator(): React.JSX.Element {
     [showToast],
   );
 
+  const cancelDictationDemo = useCallback(() => {
+    if (dictationIntervalRef.current !== null) {
+      window.clearInterval(dictationIntervalRef.current);
+      dictationIntervalRef.current = null;
+    }
+    if (dictationTimeoutRef.current !== null) {
+      window.clearTimeout(dictationTimeoutRef.current);
+      dictationTimeoutRef.current = null;
+    }
+    setDictationSim((prev) => ({ ...prev, active: false, phase: 'listening', text: '', wordCount: 0 }));
+  }, []);
+
+  const finishDictationDemo = useCallback(() => {
+    if (dictationIntervalRef.current !== null) {
+      window.clearInterval(dictationIntervalRef.current);
+      dictationIntervalRef.current = null;
+    }
+    setDictationSim((prev) => {
+      const spoken = prev.text.trim() || DICTATION_DEMO_WORDS.slice(0, 14).join(' ');
+      if (prev.aiPolish) {
+        dictationTimeoutRef.current = window.setTimeout(() => {
+          setDictationSim((curr) => ({
+            ...curr,
+            phase: 'typed',
+            text: DICTATION_POLISHED_TEXT,
+            wordCount: DICTATION_POLISHED_TEXT.split(/\s+/).length,
+          }));
+          showToast('Polished with Apple Intelligence & auto-pasted');
+          dictationTimeoutRef.current = window.setTimeout(() => {
+            setDictationSim((curr) => ({ ...curr, active: false, text: '', wordCount: 0 }));
+          }, 2600);
+        }, 650);
+        return { ...prev, phase: 'polishing', text: spoken };
+      }
+
+      showToast('Typed raw Neural Speech into focused app');
+      dictationTimeoutRef.current = window.setTimeout(() => {
+        setDictationSim((curr) => ({ ...curr, active: false, text: '', wordCount: 0 }));
+      }, 2400);
+      return { ...prev, phase: 'typed', text: spoken };
+    });
+  }, [showToast]);
+
+  const startDictationDemo = useCallback(() => {
+    if (dictationIntervalRef.current !== null) {
+      window.clearInterval(dictationIntervalRef.current);
+    }
+    if (dictationTimeoutRef.current !== null) {
+      window.clearTimeout(dictationTimeoutRef.current);
+    }
+    setBatterySim((prev) => ({ ...prev, active: false, fillPercent: 0 }));
+    setMode('collapsed');
+    setDrawer('none');
+    setDictationSim((prev) => ({ ...prev, active: true, phase: 'listening', text: '', wordCount: 0 }));
+
+    let idx = 0;
+    const collected: string[] = [];
+    dictationIntervalRef.current = window.setInterval(() => {
+      if (idx >= DICTATION_DEMO_WORDS.length) {
+        if (dictationIntervalRef.current !== null) {
+          window.clearInterval(dictationIntervalRef.current);
+          dictationIntervalRef.current = null;
+        }
+        return;
+      }
+      collected.push(DICTATION_DEMO_WORDS[idx] ?? '');
+      idx += 1;
+      setDictationSim((prev) => ({
+        ...prev,
+        text: collected.join(' '),
+        wordCount: collected.length,
+      }));
+    }, 150);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (batteryTimerRef.current !== null) {
         window.clearTimeout(batteryTimerRef.current);
+      }
+      if (dictationIntervalRef.current !== null) {
+        window.clearInterval(dictationIntervalRef.current);
+      }
+      if (dictationTimeoutRef.current !== null) {
+        window.clearTimeout(dictationTimeoutRef.current);
       }
     };
   }, []);
@@ -273,7 +380,17 @@ export function NotchSimulator(): React.JSX.Element {
         handleToggleNotch();
         return;
       }
+      if (e.altKey && e.code === 'KeyD') {
+        e.preventDefault();
+        if (dictationSim.active && dictationSim.phase === 'listening') {
+          finishDictationDemo();
+        } else {
+          startDictationDemo();
+        }
+        return;
+      }
       if (e.key === 'Escape') {
+        cancelDictationDemo();
         setMode('collapsed');
         setDrawer('none');
         return;
@@ -311,7 +428,18 @@ export function NotchSimulator(): React.JSX.Element {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, visibleTabs, effectiveTab, handleToggleNotch, handleApprovalDecision]);
+  }, [
+    mode,
+    visibleTabs,
+    effectiveTab,
+    handleToggleNotch,
+    handleApprovalDecision,
+    dictationSim.active,
+    dictationSim.phase,
+    finishDictationDemo,
+    startDictationDemo,
+    cancelDictationDemo,
+  ]);
 
   // Simulated meeting recording timer & live transcript feed
   useEffect(() => {
@@ -487,24 +615,112 @@ export function NotchSimulator(): React.JSX.Element {
           <div
             className={`pointer-events-auto relative overflow-hidden border bg-black text-white transition-all duration-300 ${notchRadiusClass} ${
               mode === 'collapsed'
-                ? batterySim.active
-                  ? 'w-[304px]'
-                  : 'w-[280px]'
+                ? dictationSim.active
+                  ? 'w-[min(94vw,472px)]'
+                  : batterySim.active
+                    ? 'w-[304px]'
+                    : 'w-[280px]'
                 : mode === 'approval'
                   ? 'w-[min(94vw,450px)]'
                   : expandedWidthClass
             } ${
-              mode === 'collapsed' && batterySim.active
-                ? !batterySim.isPluggedIn && batterySim.level <= 20
-                  ? 'border-red-400/75 shadow-[0_6px_22px_rgba(248,113,113,0.32)]'
-                  : batterySim.level >= 50
-                    ? 'border-emerald-400/75 shadow-[0_6px_22px_rgba(52,211,153,0.32)]'
-                    : 'border-amber-400/75 shadow-[0_6px_22px_rgba(251,191,36,0.28)]'
-                : 'border-white/15 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
+              mode === 'collapsed' && dictationSim.active
+                ? dictationSim.phase === 'polishing'
+                  ? 'border-violet-400/65 shadow-[0_10px_28px_rgba(167,139,250,0.28)]'
+                  : dictationSim.phase === 'typed'
+                    ? 'border-emerald-400/70 shadow-[0_10px_28px_rgba(52,211,153,0.28)]'
+                    : 'border-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.75)]'
+                : mode === 'collapsed' && batterySim.active
+                  ? !batterySim.isPluggedIn && batterySim.level <= 20
+                    ? 'border-red-400/75 shadow-[0_6px_22px_rgba(248,113,113,0.32)]'
+                    : batterySim.level >= 50
+                      ? 'border-emerald-400/75 shadow-[0_6px_22px_rgba(52,211,153,0.32)]'
+                      : 'border-amber-400/75 shadow-[0_6px_22px_rgba(251,191,36,0.28)]'
+                  : 'border-white/15 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
             }`}
           >
-            {/* 1. COLLAPSED MODE (with Full-Notch Liquid Battery Fill on plug-in / low battery) */}
-            {mode === 'collapsed' && (
+            {/* 1. COLLAPSED MODE (Universal Dictation HUD / Full-Notch Battery Fill / Idle) */}
+            {mode === 'collapsed' && dictationSim.active && (
+              <div className="flex flex-col text-left">
+                {/* Camera-safe top wings */}
+                <div className="flex h-8 items-center justify-between px-3.5">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/45 bg-red-500/20 px-2 py-0.5">
+                      <span className="size-1.5 rounded-full bg-red-400" />
+                      <span className="font-mono text-[9.5px] font-semibold text-red-200">||||</span>
+                    </span>
+                    <span className="text-[10.5px] font-semibold text-emerald-300">
+                      {dictationSim.phase === 'polishing'
+                        ? 'Polishing'
+                        : dictationSim.phase === 'typed'
+                          ? 'Typed'
+                          : 'Neural'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {dictationSim.phase === 'listening' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={finishDictationDemo}
+                          className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-black transition-colors hover:bg-white/90"
+                        >
+                          Done · ⌥D
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelDictationDemo}
+                          className="flex size-5 items-center justify-center rounded-full bg-white/10 text-white/65 transition-colors hover:text-white"
+                          aria-label="Cancel dictation"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Auto-growing multi-line transcript */}
+                <div className="px-4 py-2 text-xs leading-relaxed">
+                  {dictationSim.phase === 'polishing' ? (
+                    <span className="text-violet-300">
+                      ✦ Refining punctuation &amp; formatting with on-device Apple Intelligence…
+                    </span>
+                  ) : dictationSim.phase === 'typed' ? (
+                    <span className="text-emerald-300">✓ Typed: “{dictationSim.text}”</span>
+                  ) : (
+                    <span className={dictationSim.text ? 'text-white/95' : 'text-white/45'}>
+                      {dictationSim.text || 'Listening… speak naturally, press ⌥D when done'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Dedicated bottom AI Polish bar */}
+                <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-3.5 py-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDictationSim((prev) => ({ ...prev, aiPolish: !prev.aiPolish }))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold transition-colors ${
+                      dictationSim.aiPolish
+                        ? 'bg-emerald-400 text-black'
+                        : 'bg-white/10 text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <Sparkles className="size-3" />
+                    {dictationSim.aiPolish ? 'AI Polish: On' : 'AI Polish: Off'}
+                  </button>
+                  <span className="font-mono text-[10px] text-white/45">
+                    {dictationSim.phase === 'typed'
+                      ? `${dictationSim.aiPolish ? 'Polished' : 'Raw'} · Auto-pasted`
+                      : `${dictationSim.wordCount} ${dictationSim.wordCount === 1 ? 'word' : 'words'} · On-device`}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {mode === 'collapsed' && !dictationSim.active && (
               <button
                 type="button"
                 onClick={() => {
@@ -1219,13 +1435,12 @@ export function NotchSimulator(): React.JSX.Element {
                   VelaStore.swift — ~/Projects/Vela
                 </span>
               </div>
-              <span className="font-mono text-[10px] text-emerald-400">Swift 6 · 46/46 passing</span>
+              <span className="font-mono text-[10px] text-emerald-400">Swift 6 · 47/47 passing</span>
             </div>
             <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-slate-300/85">
 {`// Try interacting with the Vela Notch at the top of this screen ↑
 // • Press ⌥Space (or click the notch) to expand / collapse
-// • Use ← / → or 1–5 to switch tabs
-// • Click "Hand Off" on any Activity card to test cross-agent Verify/Explain
+// • Press ⌥D (or click "Voice Dictation") to test on-device Neural Speech + AI Polish
 // • Click "Plug In Charger (100%)" or "Low Battery (14%)" below for Full-Notch Fill`}
             </pre>
           </div>
@@ -1243,10 +1458,26 @@ export function NotchSimulator(): React.JSX.Element {
             </button>
             <button
               type="button"
+              onClick={() => {
+                if (dictationSim.active && dictationSim.phase === 'listening') {
+                  finishDictationDemo();
+                } else {
+                  startDictationDemo();
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-violet-400/35 bg-violet-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-violet-200 transition-colors hover:bg-violet-400/25"
+            >
+              <Mic className="size-3" />
+              {dictationSim.active && dictationSim.phase === 'listening'
+                ? 'Finish Dictation (⌥D)'
+                : 'Voice Dictation (⌥D)'}
+            </button>
+            <button
+              type="button"
               onClick={() => setMode('approval')}
               className="rounded-md border border-amber-400/35 bg-amber-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-200 transition-colors hover:bg-amber-400/25"
             >
-              Simulate Claude Approval Prompt
+              Claude Approval
             </button>
             <button
               type="button"
