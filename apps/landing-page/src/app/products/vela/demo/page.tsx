@@ -9,7 +9,7 @@ import { VELA } from '@/content/vela';
 export const metadata: Metadata = {
   title: 'Interactive Notch Demo — Vela',
   description:
-    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, test 1-click Agent Handoff, Claude Code approvals, Meeting Transcriber, and Notch shapes before downloading.',
+    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, play with the v1.8 Now Playing wings, bubble and Liquid Glass card, test Agent Handoff, compact Claude Code approvals, Meeting Transcriber, and Notch shapes before downloading.',
   icons: {
     icon: '/products/vela/logo.png',
     apple: '/products/vela/logo.png',
@@ -33,8 +33,9 @@ export default function VelaDemoPage(): React.JSX.Element {
               Try Vela in your browser
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Interactive macOS desktop simulation — test keyboard shortcuts, Agent Handoff,
-              Claude Code approvals, plugins, and Notch shapes before downloading.
+              Interactive macOS desktop simulation — try Now Playing (notch wings, separate bubble
+              and the Liquid Glass card), keyboard shortcuts, Agent Handoff, Claude Code approvals,
+              plugins, and Notch shapes before downloading.
             </p>
           </div>
 

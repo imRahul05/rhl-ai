@@ -183,7 +183,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
     tag: 'PLUGIN 10',
     name: 'Now Playing (any app or browser tab)',
     summary:
-      'Detects what is playing system-wide (YouTube, Spotify, Music and more) and shows it as notch wings or a separate Dynamic-Island-style bubble with a progress ring. Expand into a Liquid Glass card with play/pause, skip and seek.',
+      'Detects what is playing system-wide (YouTube, Spotify, Music and more) and shows it as notch wings or a separate Dynamic-Island-style bubble with a progress ring. Expand into a Liquid Glass card with play/pause, skip and seek. Try it in the browser Notch Simulator.',
     highlights: [
       'Clickable source app chip plus an app switcher when several apps play at once',
       'Push-based updates with no polling—0% CPU when the plugin is off',

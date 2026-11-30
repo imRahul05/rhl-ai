@@ -710,7 +710,17 @@ export default function VelaPage(): React.JSX.Element {
                       Dynamic-Island-style bubble with a progress ring. Expand into a{' '}
                       <strong>Liquid Glass</strong> card with play/pause, skip and seek, click the
                       source app chip to jump back, and switch apps when several are playing.
+                      Agent approvals take over the notch while music stays in its bubble.
                     </p>
+                    <div className="mt-4">
+                      <Link
+                        href="/products/vela/demo"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        Try Now Playing in the Notch Simulator
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
 
                   {/* Stylized Now Playing Liquid Glass Card Mockup */}
@@ -718,13 +728,13 @@ export default function VelaPage(): React.JSX.Element {
                     <div className="mx-auto max-w-md overflow-hidden rounded-b-2xl border border-t-0 border-white/15 bg-black shadow-2xl">
                       <div className="flex items-center justify-between px-3.5 py-2">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/45 bg-sky-400/15 px-2 py-0.5 font-sans text-[10px] text-sky-200">
-                          ♪ Spotify
+                          ♪ Streaming app
                         </span>
                         <span className="text-[10px] text-white/45">2 apps playing</span>
                       </div>
                       <div className="px-4 py-2 font-sans">
-                        <p className="text-xs font-semibold text-white/95">Midnight City</p>
-                        <p className="text-[10.5px] text-white/55">M83 · Hurry Up, We&rsquo;re Dreaming</p>
+                        <p className="text-xs font-semibold text-white/95">Midnight Compile</p>
+                        <p className="text-[10.5px] text-white/55">Night Shift FM</p>
                         <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
                           <div className="h-full w-[38%] rounded-full bg-sky-400" />
                         </div>
