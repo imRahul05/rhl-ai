@@ -190,6 +190,18 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
       'Native macOS 26 Liquid Glass card with play/pause, skip & seek controls',
     ],
   },
+  {
+    id: 'vela-tabpeek',
+    tag: 'PLUGIN 11',
+    name: 'Active Browser Tab Peek',
+    summary:
+      'Instant preview and switching for your active browser tab right inside the Browsers tab. Opt-in via the "Active Tab Peek" menu toggle, it works with running Chromium browsers and Safari and only looks when you ask.',
+    highlights: [
+      'Opt-in toggle in the menu—off by default, nothing is read until you enable it',
+      'Strictly on-demand peek at the active tab of running Chromium browsers & Safari',
+      'Zero background polling—checks only while the Browsers tab is open',
+    ],
+  },
 ];
 
 export interface VelaQuickStep {
