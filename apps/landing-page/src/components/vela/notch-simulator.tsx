@@ -227,13 +227,36 @@ export function NotchSimulator(): React.JSX.Element {
     }, 3200);
   }, []);
 
+  const cancelDictationDemo = useCallback(() => {
+    if (dictationIntervalRef.current !== null) {
+      window.clearInterval(dictationIntervalRef.current);
+      dictationIntervalRef.current = null;
+    }
+    if (dictationTimeoutRef.current !== null) {
+      window.clearTimeout(dictationTimeoutRef.current);
+      dictationTimeoutRef.current = null;
+    }
+    setDictationSim((prev) => ({ ...prev, active: false, phase: 'listening', text: '', wordCount: 0 }));
+  }, []);
+
+  const clearBatteryDemo = useCallback(() => {
+    if (batteryTimerRef.current !== null) {
+      window.clearTimeout(batteryTimerRef.current);
+      batteryTimerRef.current = null;
+    }
+    setBatterySim((prev) => ({ ...prev, active: false, fillPercent: 0 }));
+  }, []);
+
   const handleToggleNotch = useCallback(() => {
+    cancelDictationDemo();
+    clearBatteryDemo();
     setMode((prev) => (prev === 'expanded' ? 'collapsed' : 'expanded'));
     setDrawer('none');
-  }, []);
+  }, [cancelDictationDemo, clearBatteryDemo]);
 
   const triggerBatteryFill = useCallback(
     (level: number, isPluggedIn: boolean) => {
+      cancelDictationDemo();
       if (batteryTimerRef.current !== null) {
         window.clearTimeout(batteryTimerRef.current);
       }
@@ -255,20 +278,8 @@ export function NotchSimulator(): React.JSX.Element {
         batteryTimerRef.current = null;
       }, 4500);
     },
-    [showToast],
+    [cancelDictationDemo, showToast],
   );
-
-  const cancelDictationDemo = useCallback(() => {
-    if (dictationIntervalRef.current !== null) {
-      window.clearInterval(dictationIntervalRef.current);
-      dictationIntervalRef.current = null;
-    }
-    if (dictationTimeoutRef.current !== null) {
-      window.clearTimeout(dictationTimeoutRef.current);
-      dictationTimeoutRef.current = null;
-    }
-    setDictationSim((prev) => ({ ...prev, active: false, phase: 'listening', text: '', wordCount: 0 }));
-  }, []);
 
   const finishDictationDemo = useCallback(() => {
     if (dictationIntervalRef.current !== null) {
@@ -639,6 +650,23 @@ export function NotchSimulator(): React.JSX.Element {
                   : 'border-white/15 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
             }`}
           >
+            {/* Authentic Apple MacBook Pro Hardware Camera Cutout (hidden in detached Floating Pill mode) */}
+            {shape !== 'pill' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-0 z-30 flex h-[26px] w-[138px] -translate-x-1/2 items-center justify-center rounded-b-xl bg-black"
+                style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+              >
+                <span
+                  className="size-2 rounded-full"
+                  style={{
+                    background: 'radial-gradient(circle at 35% 35%, #1e3a5f, #090d16 70%)',
+                    border: '0.5px solid rgba(255,255,255,0.14)',
+                  }}
+                />
+              </div>
+            )}
+
             {/* 1. COLLAPSED MODE (Universal Dictation HUD / Full-Notch Battery Fill / Idle) */}
             {mode === 'collapsed' && dictationSim.active && (
               <div className="flex flex-col text-left">
@@ -789,7 +817,7 @@ export function NotchSimulator(): React.JSX.Element {
 
             {/* 2. APPROVAL TOAST MODE */}
             {mode === 'approval' && (
-              <div className="p-3.5">
+              <div className={shape !== 'pill' ? 'px-3.5 pb-3.5 pt-8' : 'p-3.5'}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="size-4 text-amber-400" />
@@ -1474,7 +1502,11 @@ export function NotchSimulator(): React.JSX.Element {
             </button>
             <button
               type="button"
-              onClick={() => setMode('approval')}
+              onClick={() => {
+                cancelDictationDemo();
+                clearBatteryDemo();
+                setMode('approval');
+              }}
               className="rounded-md border border-amber-400/35 bg-amber-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-200 transition-colors hover:bg-amber-400/25"
             >
               Claude Approval
