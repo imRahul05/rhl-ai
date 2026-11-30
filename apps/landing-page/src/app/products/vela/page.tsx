@@ -32,9 +32,9 @@ export const metadata: Metadata = {
 };
 
 const FACTS: { value: string; label: string }[] = [
-  { value: '~1.5 MB', label: 'native Swift 6 DMG download' },
+  { value: '~2.3 MB', label: 'DMG download (3.8 MB app · +10 KB all plugins)' },
   { value: '0%', label: 'idle CPU & zero Electron bloat' },
-  { value: '7', label: 'opt-in plugins (install or remove)' },
+  { value: '9', label: 'opt-in plugins (0 KB extra binary size)' },
   { value: '100%', label: 'on-device AI & AES-256 encrypted' },
 ];
 
@@ -253,7 +253,7 @@ export default function VelaPage(): React.JSX.Element {
                       Opt-In Cleaner · Finviz-Style Treemap
                     </p>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      Vela footprint: ~1.5 MB
+                      Vela footprint: 3.8 MB
                     </span>
                   </div>
                   <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
@@ -402,8 +402,9 @@ export default function VelaPage(): React.JSX.Element {
               Install only what you use. Remove anytime.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Every plugin is demand-based. Uninstalled plugins render no tabs, run zero background
-              watchers, and leave Vela as a pure, minimal AI notch companion.
+              Every plugin ships dormant inside the 3.8 MB native Swift binary using built-in macOS
+              frameworks—zero Electron, zero Node/Python runtime. Uninstalled plugins render no tabs
+              and use 0% CPU; enabling all 9 plugins adds only ~10 KB of JSON config on disk.
             </p>
           </Reveal>
 

@@ -8,7 +8,7 @@ export const VELA = {
   logo: '/products/vela/logo.png',
   tagline: 'Your MacBook notch, upgraded for AI workflows.',
   summary:
-    'A ~1.5 MB native Swift 6 notch companion for macOS. Auto-connects to Claude Code, Antigravity & Codex CLI with 1-click Notch & Phone approvals, includes a built-in Ask bar powered by on-device Apple Intelligence, and expands with opt-in plugins including an on-device Meeting Transcriber → Apple Notes.',
+    'A ~2.3 MB native Swift 6 DMG (3.8 MB installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 9 opt-in plugins (+~10 KB total) including Cross-Agent Handoff & an on-device Meeting Transcriber.',
   repo: 'https://github.com/imRahul05/vela',
   download: 'https://github.com/imRahul05/vela/releases/latest/download/Vela.dmg',
   platform: 'macOS 26+ · Apple Silicon · Native Swift 6 & SwiftUI',
@@ -65,8 +65,20 @@ export interface VelaPluginItem {
 
 export const VELA_PLUGINS: VelaPluginItem[] = [
   {
-    id: 'vela-meetings',
+    id: 'vela-handoff',
     tag: 'PLUGIN 01',
+    name: 'Agent Handoff (Verify · Explain · Continue)',
+    summary:
+      '1-click context handoff between Claude Code, Codex CLI, OpenCode, Antigravity & Cursor right from any Activity card—no copy-pasting diffs or transcripts. Runs read-only Verify/Explain headlessly in the Notch with 1-click Resume in Terminal.',
+    highlights: [
+      'Auto-gathers workspace path, git diff, commits & Antigravity transcript context',
+      'Secret redaction strips API keys, tokens & .env credentials before handoff',
+      'Resume in Claude (claude --resume) or Codex (codex resume --last) in 1 click',
+    ],
+  },
+  {
+    id: 'vela-meetings',
+    tag: 'PLUGIN 02',
     name: 'Meeting Transcriber → Apple Notes',
     summary:
       'Auto-detects Zoom, Google Meet, Microsoft Teams, FaceTime & Slack Huddles. Captures You (Hardware AEC Mic) + Meeting (System Audio, works with AirPods) 100% on-device with ★ Highlights, Standup/1:1/Interview templates, and optional Speaker Diarization—saving structured notes straight into Apple Notes.',
@@ -78,7 +90,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
   {
     id: 'vela-clipboard',
-    tag: 'PLUGIN 02',
+    tag: 'PLUGIN 03',
     name: 'Smart Clipboard (Persistent + OCR)',
     summary:
       'Privacy-first clipboard history inside the notch that persists pinned and recent snippets across restarts and app updates, with source-app tracking and on-device Apple Vision OCR search across screenshots.',
@@ -90,7 +102,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
   {
     id: 'vela-cleaner',
-    tag: 'PLUGIN 03',
+    tag: 'PLUGIN 04',
     name: 'Mac & Dev Cleaner',
     summary:
       'Finviz-style interactive Storage Heatmap covering both safe caches and personal folders (Desktop, Movies, Downloads, custom folders), with plain-English safety notes and Vela’s own disk & RAM footprint.',
@@ -102,7 +114,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
   {
     id: 'vela-phone',
-    tag: 'PLUGIN 04',
+    tag: 'PLUGIN 05',
     name: 'Phone Companion + Remote Approvals',
     summary:
       'Instant local Wi-Fi mobile dashboard via QR code (live agent status, 1-tap Allow/Deny approvals & Smart Clipboard mirror) plus $0 5G alerts via ntfy.sh, Telegram Bot, Tailscale, or an E2E AES-256-GCM encrypted Vercel relay.',
@@ -114,7 +126,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
   {
     id: 'vela-ports',
-    tag: 'PLUGIN 05',
+    tag: 'PLUGIN 06',
     name: 'Local Dev Ports',
     summary:
       'Detects active localhost dev servers (Next.js, Bun, Vite, Python, Go, Rust) inside the Notch with 1-click Open in Browser or Kill Port—zero background polling.',
@@ -126,7 +138,7 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
   },
   {
     id: 'vela-git',
-    tag: 'PLUGIN 06',
+    tag: 'PLUGIN 07',
     name: 'GitHub PR & CI Status + Voice Scratchpad',
     summary:
       'Surfaces your open, draft, and merged (purple) GitHub PRs with live CI check badges right in the Activity tab, plus a persistent voice-dictation prompt scratchpad plugin for jotting and pinning reusable prompts.',
@@ -170,7 +182,7 @@ export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
 ];
 
 export const VELA_INSTALL: string[] = [
-  'Download Vela.dmg (~1.5 MB) and drag Vela.app into Applications.',
+  'Download Vela.dmg (~2.3 MB DMG · 3.8 MB installed; enabling all 9 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications.',
   'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
   'Vela auto-detects Claude Code, Antigravity & Codex CLI and connects hooks non-destructively while preserving your existing settings.',
   'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',

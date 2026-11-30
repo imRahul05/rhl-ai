@@ -114,7 +114,7 @@ const PRODUCTS: ProductItem[] = [
     id: 'vela',
     name: VELA.name,
     logo: VELA.logo,
-    packageScope: 'macOS 26+ · Native Swift 6 (~1.5 MB DMG)',
+    packageScope: 'macOS 26+ · Native Swift 6 (~2.3 MB DMG · 3.8 MB app)',
     category: 'MACOS NOTCH COMPANION',
     version: 'Latest',
     status: 'Free DMG',
