@@ -43,15 +43,15 @@ export default function VelaDemoPage(): React.JSX.Element {
             className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
           >
             <Download className="size-4" aria-hidden="true" />
-            Download Vela.dmg (~2.3 MB)
+            Download Vela.dmg (~1.65 MB)
           </TrackedDownloadLink>
         </div>
 
         <NotchSimulator />
 
         <p className="mt-5 text-center font-mono text-[11px] text-muted-foreground">
-          Browser preview of {VELA.name} · Real Mac app runs 100% natively in Swift 6 (~2.3 MB DMG
-          · 3.8 MB installed · 0% idle CPU).
+          Browser preview of {VELA.name} · Real Mac app runs 100% natively in Swift 6 (~1.65 MB DMG
+          · 4.1 MB installed · 0% idle CPU).
         </p>
       </div>
     </div>

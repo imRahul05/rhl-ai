@@ -1416,7 +1416,7 @@ export function NotchSimulator(): React.JSX.Element {
                         <WandSparkles className="size-3 text-emerald-400" />
                         Storage Heatmap · Safe Trash Preview
                       </span>
-                      <span className="font-mono text-white/50">Vela footprint: 3.6 MB</span>
+                      <span className="font-mono text-white/50">Vela footprint: 4.1 MB</span>
                     </div>
                     <div className="grid grid-cols-6 gap-1.5 font-mono text-[10px] text-white">
                       <button

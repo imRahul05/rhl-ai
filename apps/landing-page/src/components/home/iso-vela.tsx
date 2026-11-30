@@ -187,7 +187,7 @@ export function IsoVela(): React.JSX.Element {
               letterSpacing={0.6}
               transform={topFaceTransform(iso, -0.06, 1.32, 0.79)}
             >
-              3 LIVE · 2.3 MB
+              3 LIVE · 1.65 MB
             </text>
           </IsoBox>
 

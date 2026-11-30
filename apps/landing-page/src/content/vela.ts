@@ -8,7 +8,7 @@ export const VELA = {
   logo: '/products/vela/logo.png',
   tagline: 'Your MacBook notch, upgraded for AI workflows.',
   summary:
-    'A ~2.3 MB native Swift 6 DMG (3.8 MB installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 9 opt-in plugins (+~10 KB total) including Cross-Agent Handoff & an on-device Meeting Transcriber.',
+    'A ~1.65 MB native Swift 6 DMG (4.1 MB installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 12 opt-in plugins (+~10 KB total) including Now Playing, Cross-Agent Handoff & an on-device Meeting Transcriber.',
   repo: 'https://github.com/imRahul05/vela',
   download: 'https://github.com/imRahul05/vela/releases/latest/download/Vela.dmg',
   platform: 'macOS 26+ · Apple Silicon · Native Swift 6 & SwiftUI',
@@ -52,6 +52,12 @@ export const VELA_FEATURES: VelaFeature[] = [
     title: 'Optional Apple Intelligence (FoundationModels)',
     body: 'Condenses noisy agent logs into one-line notch alerts, interprets natural commands in the Ask bar ("open localhost:3000 in Brave"), and summarizes 1-hour+ meeting transcripts into structured Apple Notes—100% on-device with zero API cost.',
     ai: true,
+  },
+  {
+    tag: 'Liquid Glass',
+    title: 'Native Liquid Glass, smoother notch morph & compact approvals',
+    body: 'The Floating Pill, Setup and Phone Companion windows adopt native macOS 26 Liquid Glass, and the notch opens and closes with a smoother morph. Compact approval prompts (Allow ⌘↩ / Deny) fit a width-only notch, with Expanded optional, and a pending approval is never replaced by "waiting for input".',
+    ai: false,
   },
 ];
 
@@ -172,6 +178,18 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
       'Auto-pastes into the focused app while preserving your clipboard—100% private on-device',
     ],
   },
+  {
+    id: 'vela-nowplaying',
+    tag: 'PLUGIN 10',
+    name: 'Now Playing (any app or browser tab)',
+    summary:
+      'Detects what is playing system-wide (YouTube, Spotify, Music and more) and shows it as notch wings or a separate Dynamic-Island-style bubble with a progress ring. Expand into a Liquid Glass card with play/pause, skip and seek.',
+    highlights: [
+      'Clickable source app chip plus an app switcher when several apps play at once',
+      'Push-based updates with no polling—0% CPU when the plugin is off',
+      'Native macOS 26 Liquid Glass card with play/pause, skip & seek controls',
+    ],
+  },
 ];
 
 export interface VelaQuickStep {
@@ -206,7 +224,7 @@ export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
 ];
 
 export const VELA_INSTALL: string[] = [
-  'Download Vela.dmg (~2.2 MB DMG · 3.5 MB installed; enabling all 10 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.',
+  'Download Vela.dmg (~1.65 MB DMG · 4.1 MB installed; enabling all 12 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.',
   'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
   'Vela auto-detects Claude Code, Antigravity & Codex CLI and connects hooks non-destructively while preserving your existing settings.',
   'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',

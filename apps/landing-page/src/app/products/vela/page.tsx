@@ -32,9 +32,9 @@ export const metadata: Metadata = {
 };
 
 const FACTS: { value: string; label: string }[] = [
-  { value: '~2.2 MB', label: 'DMG download (3.5 MB app · +10 KB all 10 plugins)' },
+  { value: '~1.65 MB', label: 'DMG download (4.1 MB app · +10 KB all 12 plugins)' },
   { value: '0%', label: 'idle CPU & zero Electron bloat' },
-  { value: '9', label: 'opt-in plugins (0 KB extra binary size)' },
+  { value: '12', label: 'opt-in plugins (0 KB extra binary size)' },
   { value: '100%', label: 'on-device AI & AES-256 encrypted' },
 ];
 
@@ -260,7 +260,7 @@ export default function VelaPage(): React.JSX.Element {
                       Opt-In Cleaner · Finviz-Style Treemap
                     </p>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      Vela footprint: 3.5 MB
+                      Vela footprint: 4.1 MB
                     </span>
                   </div>
                   <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
@@ -690,6 +690,58 @@ export default function VelaPage(): React.JSX.Element {
               </Spotlight>
             </Reveal>
           </div>
+          {/* Full-Width Visual Card: Now Playing */}
+          <div className="mt-6">
+            <Reveal delay={0.32}>
+              <Spotlight className="rounded-lg border border-border bg-card p-6">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        Opt-In Now Playing · New in v1.8
+                      </p>
+                      <span className="font-mono text-[11px] text-emerald-500">0% CPU when off</span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                      See what&rsquo;s playing from any app or browser tab
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      YouTube, Spotify, Music and more show up in the notch wings or a separate
+                      Dynamic-Island-style bubble with a progress ring. Expand into a{' '}
+                      <strong>Liquid Glass</strong> card with play/pause, skip and seek, click the
+                      source app chip to jump back, and switch apps when several are playing.
+                    </p>
+                  </div>
+
+                  {/* Stylized Now Playing Liquid Glass Card Mockup */}
+                  <div className="rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[11px] text-slate-200 lg:col-span-7">
+                    <div className="mx-auto max-w-md overflow-hidden rounded-b-2xl border border-t-0 border-white/15 bg-black shadow-2xl">
+                      <div className="flex items-center justify-between px-3.5 py-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/45 bg-sky-400/15 px-2 py-0.5 font-sans text-[10px] text-sky-200">
+                          ♪ Spotify
+                        </span>
+                        <span className="text-[10px] text-white/45">2 apps playing</span>
+                      </div>
+                      <div className="px-4 py-2 font-sans">
+                        <p className="text-xs font-semibold text-white/95">Midnight City</p>
+                        <p className="text-[10.5px] text-white/55">M83 · Hurry Up, We&rsquo;re Dreaming</p>
+                        <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                          <div className="h-full w-[38%] rounded-full bg-sky-400" />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-center gap-4 border-t border-white/10 bg-white/[0.03] px-3.5 py-2 text-white/80">
+                        <span aria-hidden="true">⏮</span>
+                        <span className="flex size-6 items-center justify-center rounded-full bg-white text-[10px] text-black">
+                          ⏸
+                        </span>
+                        <span aria-hidden="true">⏭</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -749,9 +801,9 @@ export default function VelaPage(): React.JSX.Element {
               Install only what you use. Remove anytime.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Every plugin ships dormant inside the 3.5 MB native Swift binary using built-in macOS
+              Every plugin ships dormant inside the 4.1 MB native Swift binary using built-in macOS
               frameworks—zero Electron, zero Node/Python runtime. Uninstalled plugins render no tabs
-              and use 0% CPU; enabling all 10 plugins adds only ~10 KB of JSON config on disk.
+              and use 0% CPU; enabling all 12 plugins adds only ~10 KB of JSON config on disk.
             </p>
           </Reveal>
 

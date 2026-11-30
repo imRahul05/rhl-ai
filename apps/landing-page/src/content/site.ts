@@ -58,7 +58,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/products/vela',
     title: 'Vela',
     summary:
-      'A ~2.3 MB DMG (3.8 MB installed) native Swift 6 macOS notch companion for Claude Code, Antigravity, Codex & OpenCode alerts, 1-click Cross-Agent Handoff, on-device Apple Intelligence, and 9 opt-in plugins (+~10 KB total).',
+      'A ~1.65 MB DMG (4.1 MB installed) native Swift 6 macOS notch companion for Claude Code, Antigravity, Codex & OpenCode alerts, 1-click Cross-Agent Handoff, on-device Apple Intelligence, and 12 opt-in plugins (incl. Now Playing) (+~10 KB total).',
   },
   {
     path: '/directives',
