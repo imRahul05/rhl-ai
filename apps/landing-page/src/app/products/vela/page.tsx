@@ -505,6 +505,116 @@ export default function VelaPage(): React.JSX.Element {
               </Spotlight>
             </Reveal>
           </div>
+
+          {/* Full-Width Visual Card: Full-Notch Liquid Battery Fill & Low-Battery Alert */}
+          <div className="mt-6">
+            <Reveal delay={0.24}>
+              <Spotlight className="rounded-lg border border-border bg-card p-6">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        Native Power Feedback · Zero Bloat
+                      </p>
+                      <span className="font-mono text-[11px] text-emerald-500">
+                        0% CPU · IOKit
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                      Your notch becomes a liquid battery meter
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      Plug in your charger—or drop below 20% unplugged—and the entire Vela notch
+                      smoothly fills left-to-right for 4.5 seconds with dynamic color feedback, then
+                      returns calmly to your normal notch. Pure SwiftUI vectors with zero image
+                      assets and zero idle CPU.
+                    </p>
+                    <div className="mt-4">
+                      <Link
+                        href="/products/vela/demo"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        Try it live in the Notch Simulator
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* 3-State Stylized Full-Notch Battery Fill Preview */}
+                  <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[10px] text-slate-200 sm:grid-cols-3 lg:col-span-7">
+                    {/* 100% Fully Charged */}
+                    <div className="flex flex-col items-center rounded-lg border border-emerald-400/30 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-emerald-400/70 bg-black shadow-[0_4px_16px_rgba(52,211,153,0.28)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-full"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #047857 0%, #10B981 55%, #34D399 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            100%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Fully Charged
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-emerald-300">100% Charged</span>
+                      <span className="text-[9px] text-slate-400">Full emerald fill</span>
+                    </div>
+
+                    {/* 68% Charging */}
+                    <div className="flex flex-col items-center rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-emerald-400/55 bg-black shadow-[0_4px_14px_rgba(52,211,153,0.2)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-[68%]"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #047857 0%, #10B981 60%, #34D399 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            68%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Charging
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-slate-200">Proportional Fill</span>
+                      <span className="text-[9px] text-slate-400">Green ≥50% · Amber 21–49%</span>
+                    </div>
+
+                    {/* 14% Low Battery Alert */}
+                    <div className="flex flex-col items-center rounded-lg border border-red-400/30 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-red-400/70 bg-black shadow-[0_4px_16px_rgba(248,113,113,0.28)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-[22%]"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #991B1B 0%, #DC2626 55%, #F87171 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            14%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Low Battery
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-red-300">≤ 20% Alert</span>
+                      <span className="text-[9px] text-slate-400">One-shot unplugged warning</span>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
         </div>
       </section>
 
