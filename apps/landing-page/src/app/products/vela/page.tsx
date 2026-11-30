@@ -117,6 +117,13 @@ export default function VelaPage(): React.JSX.Element {
                 <Download className="size-4" aria-hidden="true" />
                 Download Vela.dmg — free
               </TrackedDownloadLink>
+              <Link
+                href="/products/vela/demo"
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/60 hover:bg-accent"
+              >
+                <Sparkles className="size-4 text-primary" aria-hidden="true" />
+                Try Live Notch Demo
+              </Link>
               <ExternalLink href={VELA.repo}>Source on GitHub</ExternalLink>
             </div>
             <p className="mt-5 font-mono text-[11px] text-muted-foreground">
