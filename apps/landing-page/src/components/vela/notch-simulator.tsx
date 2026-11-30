@@ -11,6 +11,7 @@ import {
   Folder,
   Globe,
   Mic,
+  Music,
   Network,
   Plus,
   ShieldAlert,
@@ -25,6 +26,16 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  MusicBubble,
+  MusicWings,
+  NowPlayingCard,
+  useNowPlaying,
+  type DesktopAppearance,
+  type NowPlayingSettings,
+} from '@/components/vela/now-playing';
+import { NowPlayingOptions, type ApprovalStyle } from '@/components/vela/now-playing-options';
 
 type NotchMode = 'collapsed' | 'approval' | 'expanded';
 type NotchShape = 'notch' | 'square' | 'pill';
@@ -182,6 +193,18 @@ export function NotchSimulator(): React.JSX.Element {
     clean: true,
   });
 
+  // Now Playing state
+  const nowPlaying = useNowPlaying();
+  const [npSettings, setNpSettings] = useState<NowPlayingSettings>({
+    style: 'wings',
+    layout: 'split',
+    indicator: 'moving',
+  });
+  const [cardOpen, setCardOpen] = useState<boolean>(false);
+  const [desk, setDesk] = useState<DesktopAppearance>('dark');
+  const [approvalStyle, setApprovalStyle] = useState<ApprovalStyle>('compact');
+  const stageRef = useRef<HTMLDivElement>(null);
+
   // Activity + Handoff state
   const [events, setEvents] = useState<readonly SimEvent[]>(INITIAL_EVENTS);
   const [handoffCardId, setHandoffCardId] = useState<string | null>(null);
@@ -250,6 +273,7 @@ export function NotchSimulator(): React.JSX.Element {
   const handleToggleNotch = useCallback(() => {
     cancelDictationDemo();
     clearBatteryDemo();
+    setCardOpen(false);
     setMode((prev) => (prev === 'expanded' ? 'collapsed' : 'expanded'));
     setDrawer('none');
   }, [cancelDictationDemo, clearBatteryDemo]);
@@ -401,6 +425,7 @@ export function NotchSimulator(): React.JSX.Element {
         return;
       }
       if (e.key === 'Escape') {
+        setCardOpen(false);
         cancelDictationDemo();
         setMode('collapsed');
         setDrawer('none');
@@ -578,6 +603,38 @@ export function NotchSimulator(): React.JSX.Element {
     );
   }, [transcript.length]);
 
+  const isLight = desk === 'light';
+  const isDemoOverlay = dictationSim.active || batterySim.active;
+  const musicShown = !nowPlaying.wingsHidden || cardOpen;
+  const cardVisible = cardOpen && mode === 'collapsed' && !isDemoOverlay;
+  const wingsInNotch =
+    musicShown && npSettings.style === 'wings' && mode === 'collapsed' && !isDemoOverlay && !isRecording;
+  const bubbleVisible =
+    musicShown && npSettings.style === 'bubble' && (mode === 'collapsed' || mode === 'approval') && !isDemoOverlay;
+  const bubbleSide = npSettings.layout === 'left' ? 'left' : 'right';
+  const trackProgress = nowPlaying.position / nowPlaying.track.durationSec;
+
+  const openNowPlaying = useCallback(() => {
+    cancelDictationDemo();
+    clearBatteryDemo();
+    setMode('collapsed');
+    setDrawer('none');
+    setCardOpen(true);
+  }, [cancelDictationDemo, clearBatteryDemo]);
+
+  // Click anywhere else on the simulated desktop closes the card.
+  useEffect(() => {
+    if (!cardOpen) return;
+    function onPointerDown(e: PointerEvent): void {
+      const target = e.target as HTMLElement | null;
+      if (!target || !stageRef.current?.contains(target)) return;
+      if (target.closest('[data-np-keep]')) return;
+      setCardOpen(false);
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [cardOpen]);
+
   const expandedWidthClass =
     size === 'compact'
       ? 'w-[min(94vw,510px)]'
@@ -595,21 +652,43 @@ export function NotchSimulator(): React.JSX.Element {
   return (
     <div className="space-y-4">
       {/* macOS Desktop Simulation Viewport */}
-      <div className="relative min-h-[600px] overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[#0b1020] via-[#090d16] to-[#120e1c] shadow-2xl">
+      <div
+        ref={stageRef}
+        data-desk={desk}
+        className={`relative flex min-h-[600px] flex-col overflow-hidden rounded-2xl border border-border shadow-2xl ${
+          isLight ? '' : 'bg-gradient-to-br from-[#0b1020] via-[#090d16] to-[#120e1c]'
+        }`}
+        style={
+          isLight
+            ? {
+                background:
+                  'radial-gradient(60% 70% at 18% 20%, #9cc4ff 0, transparent 60%), radial-gradient(50% 60% at 85% 30%, #ffb8d9 0, transparent 60%), radial-gradient(70% 70% at 60% 95%, #ffd89b 0, transparent 60%), #dfe7f5',
+              }
+            : undefined
+        }
+      >
         {/* Authentic macOS Menu Bar */}
-        <div className="flex h-8 items-center justify-between border-b border-white/10 bg-black/55 px-4 font-mono text-[11px] text-white/80 backdrop-blur-md">
+        <div
+          className={`flex h-8 shrink-0 items-center justify-between border-b px-4 font-mono text-[11px] backdrop-blur-md ${
+            isLight
+              ? 'border-black/10 bg-white/45 text-[#1b1d22]'
+              : 'border-white/10 bg-black/55 text-white/80'
+          }`}
+        >
           <div className="flex items-center gap-4">
             <span className="font-sans text-sm font-semibold text-white"></span>
-            <span className="font-semibold text-white">Vela</span>
-            <span className="hidden text-white/50 sm:inline">File</span>
-            <span className="hidden text-white/50 sm:inline">Edit</span>
-            <span className="hidden text-white/50 sm:inline">View</span>
+            <span className={`font-semibold ${isLight ? 'text-[#1b1d22]' : 'text-white'}`}>Vela</span>
+            <span className={`hidden sm:inline ${isLight ? 'text-black/50' : 'text-white/50'}`}>File</span>
+            <span className={`hidden sm:inline ${isLight ? 'text-black/50' : 'text-white/50'}`}>Edit</span>
+            <span className={`hidden sm:inline ${isLight ? 'text-black/50' : 'text-white/50'}`}>View</span>
           </div>
-          <div className="flex items-center gap-3 text-white/70">
+          <div className={`flex items-center gap-3 ${isLight ? 'text-black/70' : 'text-white/70'}`}>
             <button
               type="button"
               onClick={handleToggleNotch}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-sky-300 transition-colors hover:bg-white/10"
+              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
+                isLight ? 'text-sky-700 hover:bg-black/10' : 'text-sky-300 hover:bg-white/10'
+              }`}
               title="Toggle Vela Hub (⌥Space)"
             >
               <Sparkles className="size-3" />
@@ -623,6 +702,15 @@ export function NotchSimulator(): React.JSX.Element {
 
         {/* Floating Vela Notch */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center px-2">
+          <div className="relative">
+            <MusicBubble
+              track={nowPlaying.track}
+              progress={trackProgress}
+              visible={bubbleVisible}
+              side={bubbleSide}
+              expanded={cardVisible}
+              onClick={() => setCardOpen((v) => !v)}
+            />
           <div
             className={`pointer-events-auto relative overflow-hidden border bg-black text-white transition-all duration-300 ${notchRadiusClass} ${
               mode === 'collapsed'
@@ -632,7 +720,9 @@ export function NotchSimulator(): React.JSX.Element {
                     ? 'w-[304px]'
                     : 'w-[280px]'
                 : mode === 'approval'
-                  ? 'w-[min(94vw,450px)]'
+                  ? approvalStyle === 'compact'
+                    ? `w-[min(350px,calc(100vw-48px))] ${bubbleVisible ? 'max-sm:w-[calc(100vw-108px)]' : ''}`
+                    : 'w-[min(94vw,450px)]'
                   : expandedWidthClass
             } ${
               mode === 'collapsed' && dictationSim.active
@@ -751,16 +841,34 @@ export function NotchSimulator(): React.JSX.Element {
             {mode === 'collapsed' && !dictationSim.active && (
               <button
                 type="button"
+                data-np-keep={wingsInNotch ? '' : undefined}
                 onClick={() => {
+                  if (wingsInNotch) {
+                    setCardOpen((v) => !v);
+                    return;
+                  }
                   setBatterySim((prev) => ({ ...prev, active: false, fillPercent: 0 }));
+                  setCardOpen(false);
                   setMode('expanded');
                 }}
                 className={`relative flex w-full flex-col justify-between text-left transition-all duration-300 ${
                   batterySim.active ? 'h-[50px]' : 'h-9 hover:bg-white/[0.04]'
                 }`}
-                aria-label="Open Vela Notch Hub"
+                aria-label={
+                  wingsInNotch
+                    ? `Now Playing: ${nowPlaying.track.title} by ${nowPlaying.track.artist}. ${cardVisible ? 'Close' : 'Open'} the Now Playing card`
+                    : 'Open Vela Notch Hub'
+                }
+                aria-expanded={wingsInNotch ? cardVisible : undefined}
               >
-                {batterySim.active ? (
+                {wingsInNotch ? (
+                  <MusicWings
+                    track={nowPlaying.track}
+                    layout={npSettings.layout}
+                    indicator={npSettings.indicator}
+                    playing={nowPlaying.playing}
+                  />
+                ) : batterySim.active ? (
                   <>
                     {/* Edge-to-edge liquid fill sweeping left-to-right */}
                     <div
@@ -816,7 +924,36 @@ export function NotchSimulator(): React.JSX.Element {
             )}
 
             {/* 2. APPROVAL TOAST MODE */}
-            {mode === 'approval' && (
+            {mode === 'approval' && approvalStyle === 'compact' && (
+              <div
+                className="flex h-9 w-full items-center justify-between px-3 max-sm:px-2"
+                title="Claude Code wants to run: swift test --filter VelaSelfTest"
+              >
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-orange-300 max-sm:text-[10px]">
+                  <span aria-hidden="true" className="size-[7px] rounded-full bg-orange-500 max-sm:hidden" />
+                  Claude Code
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Deny Claude Code command (⌘⌫)"
+                    onClick={() => handleApprovalDecision('deny')}
+                    className="grid size-5 place-items-center rounded-full bg-white/10 text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Allow Claude Code command (⌘↩)"
+                    onClick={() => handleApprovalDecision('allow')}
+                    className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition-colors hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-400 max-sm:px-2 max-sm:text-[10px]"
+                  >
+                    Allow<span className="max-sm:hidden"> ⌘↩</span>
+                  </button>
+                </span>
+              </div>
+            )}
+            {mode === 'approval' && approvalStyle === 'expanded' && (
               <div className={shape !== 'pill' ? 'px-3.5 pb-3.5 pt-8' : 'p-3.5'}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -1416,7 +1553,7 @@ export function NotchSimulator(): React.JSX.Element {
                         <WandSparkles className="size-3 text-emerald-400" />
                         Storage Heatmap · Safe Trash Preview
                       </span>
-                      <span className="font-mono text-white/50">Vela footprint: 3.6 MB</span>
+                      <span className="font-mono text-white/50">Vela footprint: 4.1 MB</span>
                     </div>
                     <div className="grid grid-cols-6 gap-1.5 font-mono text-[10px] text-white">
                       <button
@@ -1449,33 +1586,85 @@ export function NotchSimulator(): React.JSX.Element {
               </div>
             )}
           </div>
+          </div>
         </div>
 
-        {/* Simulated Background MacBook Code Window */}
-        <div className="mx-auto mt-16 max-w-3xl px-4 pb-20 pt-28 sm:px-8">
-          <div className="rounded-xl border border-white/10 bg-[#0d1117]/80 p-4 shadow-xl backdrop-blur-sm">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-full bg-red-500/80" />
-                <span className="size-2.5 rounded-full bg-amber-400/80" />
-                <span className="size-2.5 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 font-mono text-[11px] text-white/55">
-                  VelaStore.swift — ~/Projects/Vela
+        {/* Simulated desktop: a browser tab playing the current track, plus a code window */}
+        <div className="mx-auto mt-12 grid w-full max-w-5xl flex-1 content-start grid-cols-[minmax(0,1fr)] gap-4 px-4 pb-6 pt-16 sm:px-8 lg:grid-cols-2">
+          <div
+            aria-hidden="true"
+            className={`overflow-hidden rounded-xl border shadow-xl backdrop-blur-sm ${
+              isLight ? 'border-black/10 bg-white/75 text-[#2a2d34]' : 'border-white/10 bg-[#1d2028]/80 text-slate-200'
+            }`}
+          >
+            <div className={`flex h-8 items-center gap-1.5 px-3 text-[11px] ${isLight ? 'bg-[#f1f2f5]' : 'bg-[#262a33]'}`}>
+              <span className="size-2.5 rounded-full bg-red-500/80" />
+              <span className="size-2.5 rounded-full bg-amber-400/80" />
+              <span className="size-2.5 rounded-full bg-emerald-500/80" />
+              <span className="ml-2 min-w-0 flex-1 truncate rounded-md bg-black/10 px-2.5 py-0.5 font-mono">
+                {nowPlaying.track.pageUrl}
+              </span>
+            </div>
+            <div
+              className="relative aspect-video max-h-44 w-full"
+              style={{ background: nowPlaying.track.videoGradient }}
+            >
+              <div
+                className="absolute inset-x-0 bottom-0 h-1 bg-white/30"
+                style={{
+                  background: `linear-gradient(90deg, #ef4444 ${trackProgress * 100}%, rgba(255,255,255,0.3) 0)`,
+                }}
+              />
+            </div>
+            <div className="truncate px-3 py-2 text-xs">
+              {nowPlaying.track.title} · {nowPlaying.track.artist}
+            </div>
+          </div>
+
+          <div
+            className={`rounded-xl border p-4 shadow-xl backdrop-blur-sm ${
+              isLight ? 'border-black/10 bg-white/75' : 'border-white/10 bg-[#0d1117]/80'
+            }`}
+          >
+            <div className={`flex items-center justify-between border-b pb-2.5 ${isLight ? 'border-black/10' : 'border-white/10'}`}>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="size-2.5 shrink-0 rounded-full bg-red-500/80" />
+                <span className="size-2.5 shrink-0 rounded-full bg-amber-400/80" />
+                <span className="size-2.5 shrink-0 rounded-full bg-emerald-500/80" />
+                <span className={`ml-2 truncate font-mono text-[11px] ${isLight ? 'text-black/60' : 'text-white/55'}`}>
+                  VelaStore.swift
                 </span>
               </div>
-              <span className="font-mono text-[10px] text-emerald-400">Swift 6 · 47/47 passing</span>
+              <span className={`shrink-0 font-mono text-[10px] ${isLight ? 'text-emerald-700' : 'text-emerald-400'}`}>
+                47/47 passing
+              </span>
             </div>
-            <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-slate-300/85">
-{`// Try interacting with the Vela Notch at the top of this screen ↑
-// • Press ⌥Space (or click the notch) to expand / collapse
-// • Press ⌥D (or click "Voice Dictation") to test on-device Neural Speech + AI Polish
-// • Click "Plug In Charger (100%)" or "Low Battery (14%)" below for Full-Notch Fill`}
+            <pre
+              className={`mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed ${
+                isLight ? 'text-slate-700' : 'text-slate-300/85'
+              }`}
+            >
+{`// Try the Vela Notch at the top of this screen ↑
+// • ⌥Space (or click the notch) expands / collapses it
+// • Click the music wings (or "Now Playing") for the card
+// • ⌥D tests on-device Voice Dictation + AI Polish
+// • "Plug In Charger" / "Low Battery" test Full-Notch Fill`}
             </pre>
           </div>
         </div>
 
+        {/* Liquid Glass Now Playing card, dropping from the notch */}
+        <NowPlayingCard
+          open={cardVisible}
+          desk={desk}
+          controller={nowPlaying}
+          onSourceClick={() =>
+            showToast(`In the app this brings ${nowPlaying.track.hostApp} to the front`)
+          }
+        />
+
         {/* Bottom Interactive Trigger Controls + Live Feedback Toast */}
-        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/65 px-4 py-2.5 backdrop-blur-md">
+        <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/65 px-4 py-2.5 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -1506,10 +1695,26 @@ export function NotchSimulator(): React.JSX.Element {
                 cancelDictationDemo();
                 clearBatteryDemo();
                 setMode('approval');
+                if (musicShown) {
+                  showToast(
+                    npSettings.style === 'bubble'
+                      ? 'The agent gets the notch. Music stays in its bubble.'
+                      : 'Agent alerts take over the notch. Music comes back afterwards.',
+                  );
+                }
               }}
               className="rounded-md border border-amber-400/35 bg-amber-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-200 transition-colors hover:bg-amber-400/25"
             >
               Claude Approval
+            </button>
+            <button
+              type="button"
+              onClick={openNowPlaying}
+              data-np-keep=""
+              className="inline-flex items-center gap-1 rounded-md border border-pink-400/35 bg-pink-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-pink-200 transition-colors hover:bg-pink-400/25"
+            >
+              <Music className="size-3" aria-hidden="true" />
+              Now Playing
             </button>
             <button
               type="button"
@@ -1528,6 +1733,7 @@ export function NotchSimulator(): React.JSX.Element {
             <button
               type="button"
               onClick={() => {
+                setCardOpen(false);
                 setMode('expanded');
                 setDrawer('appearance');
               }}
@@ -1546,6 +1752,20 @@ export function NotchSimulator(): React.JSX.Element {
           )}
         </div>
       </div>
+
+      <NowPlayingOptions
+        settings={npSettings}
+        desk={desk}
+        approvalStyle={approvalStyle}
+        playing={nowPlaying.playing}
+        onSettingsChange={setNpSettings}
+        onDeskChange={setDesk}
+        onApprovalStyleChange={setApprovalStyle}
+        onTogglePause={() => {
+          nowPlaying.setPlaying(!nowPlaying.playing);
+          if (nowPlaying.playing) showToast('Paused. The wings hide in 5 s (30 s in the app).');
+        }}
+      />
     </div>
   );
 }
