@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 const FACTS: { value: string; label: string }[] = [
-  { value: '~2.3 MB', label: 'DMG download (3.8 MB app · +10 KB all plugins)' },
+  { value: '~2.2 MB', label: 'DMG download (3.5 MB app · +10 KB all 10 plugins)' },
   { value: '0%', label: 'idle CPU & zero Electron bloat' },
   { value: '9', label: 'opt-in plugins (0 KB extra binary size)' },
   { value: '100%', label: 'on-device AI & AES-256 encrypted' },
@@ -260,7 +260,7 @@ export default function VelaPage(): React.JSX.Element {
                       Opt-In Cleaner · Finviz-Style Treemap
                     </p>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      Vela footprint: 3.8 MB
+                      Vela footprint: 3.5 MB
                     </span>
                   </div>
                   <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
@@ -505,6 +505,191 @@ export default function VelaPage(): React.JSX.Element {
               </Spotlight>
             </Reveal>
           </div>
+
+          {/* Full-Width Visual Card: Full-Notch Liquid Battery Fill & Low-Battery Alert */}
+          <div className="mt-6">
+            <Reveal delay={0.24}>
+              <Spotlight className="rounded-lg border border-border bg-card p-6">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        Native Power Feedback · Zero Bloat
+                      </p>
+                      <span className="font-mono text-[11px] text-emerald-500">
+                        0% CPU · IOKit
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                      Your notch becomes a liquid battery meter
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      Plug in your charger—or drop below 20% unplugged—and the entire Vela notch
+                      smoothly fills left-to-right for 4.5 seconds with dynamic color feedback, then
+                      returns calmly to your normal notch. Pure SwiftUI vectors with zero image
+                      assets and zero idle CPU.
+                    </p>
+                    <div className="mt-4">
+                      <Link
+                        href="/products/vela/demo"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        Try it live in the Notch Simulator
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* 3-State Stylized Full-Notch Battery Fill Preview */}
+                  <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[10px] text-slate-200 sm:grid-cols-3 lg:col-span-7">
+                    {/* 100% Fully Charged */}
+                    <div className="flex flex-col items-center rounded-lg border border-emerald-400/30 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-emerald-400/70 bg-black shadow-[0_4px_16px_rgba(52,211,153,0.28)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-full"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #047857 0%, #10B981 55%, #34D399 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            100%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Fully Charged
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-emerald-300">100% Charged</span>
+                      <span className="text-[9px] text-slate-400">Full emerald fill</span>
+                    </div>
+
+                    {/* 68% Charging */}
+                    <div className="flex flex-col items-center rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-emerald-400/55 bg-black shadow-[0_4px_14px_rgba(52,211,153,0.2)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-[68%]"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #047857 0%, #10B981 60%, #34D399 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            68%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Charging
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-slate-200">Proportional Fill</span>
+                      <span className="text-[9px] text-slate-400">Green ≥50% · Amber 21–49%</span>
+                    </div>
+
+                    {/* 14% Low Battery Alert */}
+                    <div className="flex flex-col items-center rounded-lg border border-red-400/30 bg-white/[0.02] p-3">
+                      <div className="relative h-11 w-full overflow-hidden rounded-b-xl border border-t-0 border-red-400/70 bg-black shadow-[0_4px_16px_rgba(248,113,113,0.28)]">
+                        <div
+                          className="absolute inset-y-0 left-0 w-[22%]"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #991B1B 0%, #DC2626 55%, #F87171 100%)',
+                          }}
+                        />
+                        <div className="relative z-10 flex h-full flex-col justify-between px-2.5 py-1">
+                          <span className="self-end text-[10px] font-bold text-white drop-shadow">
+                            14%
+                          </span>
+                          <span className="self-center text-[9px] font-semibold text-white/95 drop-shadow">
+                            Low Battery
+                          </span>
+                        </div>
+                      </div>
+                      <span className="mt-2.5 font-semibold text-red-300">≤ 20% Alert</span>
+                      <span className="text-[9px] text-slate-400">One-shot unplugged warning</span>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
+
+          {/* Full-Width Visual Card: Universal On-Device Voice Dictation (⌥D) */}
+          <div className="mt-6">
+            <Reveal delay={0.28}>
+              <Spotlight className="rounded-lg border border-border bg-card p-6">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        Opt-In Universal Dictation · ⌥D Anywhere
+                      </p>
+                      <span className="font-mono text-[11px] text-emerald-500">
+                        Neural Speech · 0 KB
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                      Speak in any app—auto-type with on-device Neural Speech
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      Press <span className="font-mono text-foreground">⌥D</span> inside WhatsApp,
+                      Apple Notes, Claude Code, or any browser. Vela uses macOS 26&rsquo;s neural{' '}
+                      <span className="font-mono text-foreground">SpeechAnalyzer</span> (with
+                      automatic Dictation fallback) plus a strictly opt-in{' '}
+                      <strong>Apple Intelligence Polish</strong> toggle that cleans punctuation,
+                      slang, and dev terms 100% locally.
+                    </p>
+                    <div className="mt-4">
+                      <Link
+                        href="/products/vela/demo"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+                      >
+                        Test Voice Dictation (⌥D) in the Notch Simulator
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Stylized Universal Dictation Notch HUD Mockup */}
+                  <div className="rounded-xl border border-border bg-[#07090d] p-4 font-mono text-[11px] text-slate-200 lg:col-span-7">
+                    <div className="mx-auto max-w-md overflow-hidden rounded-b-2xl border border-t-0 border-white/15 bg-black shadow-2xl">
+                      <div className="flex items-center justify-between px-3.5 py-2">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400/45 bg-red-500/20 px-2 py-0.5 text-[9.5px] text-red-200">
+                            <span className="size-1.5 rounded-full bg-red-400" />
+                            ||||
+                          </span>
+                          <span className="font-sans text-[10.5px] font-semibold text-emerald-300">
+                            Neural
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[10px] font-bold text-black">
+                            Done · ⌥D
+                          </span>
+                          <span className="flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/60">
+                            ✕
+                          </span>
+                        </div>
+                      </div>
+                      <div className="px-4 py-2 font-sans text-xs leading-relaxed text-white/95">
+                        &ldquo;Hey bro, ngl the new Vela dictation in the notch works fr! Can we
+                        ship PR #11 tonight and test it inside WhatsApp and Apple Notes?&rdquo;
+                      </div>
+                      <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-3.5 py-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 font-sans text-[10px] font-semibold text-black">
+                          ✦ AI Polish: On
+                        </span>
+                        <span className="text-[10px] text-white/45">26 words · On-device</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Spotlight>
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -564,9 +749,9 @@ export default function VelaPage(): React.JSX.Element {
               Install only what you use. Remove anytime.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Every plugin ships dormant inside the 3.8 MB native Swift binary using built-in macOS
+              Every plugin ships dormant inside the 3.5 MB native Swift binary using built-in macOS
               frameworks—zero Electron, zero Node/Python runtime. Uninstalled plugins render no tabs
-              and use 0% CPU; enabling all 9 plugins adds only ~10 KB of JSON config on disk.
+              and use 0% CPU; enabling all 10 plugins adds only ~10 KB of JSON config on disk.
             </p>
           </Reveal>
 

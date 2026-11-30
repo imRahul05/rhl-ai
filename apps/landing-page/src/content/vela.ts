@@ -148,6 +148,30 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
       'Voice Scratchpad plugin saves & pins dictated prompts for any AI agent',
     ],
   },
+  {
+    id: 'vela-focus',
+    tag: 'PLUGIN 08',
+    name: 'Focus / Pomodoro Timer',
+    summary:
+      'Built-in 25m focus & 5m break strip right inside Activity with an ambient live countdown in the collapsed Notch wing and a subtle Glass chime on completion—0% CPU when paused or uninstalled.',
+    highlights: [
+      'One-click Start/Pause, 25m Focus & 5m Break presets inside Activity',
+      'Ambient countdown stays visible in the collapsed Notch right wing',
+      'Zero background polling—ticks only while a timer is actively running',
+    ],
+  },
+  {
+    id: 'vela-dictation',
+    tag: 'PLUGIN 09',
+    name: 'Universal Voice Dictation (⌥D)',
+    summary:
+      'Press ⌥D in any macOS app (WhatsApp, Apple Notes, Claude Code, Terminal, browser) to speak and auto-type with macOS 26 Neural Speech (auto-fallback to Dictation) and strictly opt-in on-device Apple Intelligence polish.',
+    highlights: [
+      'Uses macOS 26 SpeechAnalyzer neural model (0 KB bundled) with instant Dictation fallback',
+      'Camera-safe auto-growing Notch HUD with live word count and 1-click AI Polish toggle',
+      'Auto-pastes into the focused app while preserving your clipboard—100% private on-device',
+    ],
+  },
 ];
 
 export interface VelaQuickStep {
@@ -168,21 +192,21 @@ export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
   {
     step: '02',
     title: 'Click the notch or press ⌃⌥Space',
-    shortcut: 'Swipe · ⌘1–⌘7',
+    shortcut: 'Swipe · ⌘1–⌘9',
     detail:
-      'Switch between live AI agents, Browsers, and the on-device Apple Intelligence Ask bar using two-finger trackpad swipes or ⌘1–⌘7.',
+      'Switch between live AI agents, Browsers, and the on-device Apple Intelligence Ask bar using two-finger trackpad swipes or ⌘1–⌘9.',
   },
   {
     step: '03',
     title: 'Add plugins & customize shape',
     shortcut: '+ Plugins · Resize',
     detail:
-      'Click + right inside the tab bar to toggle Meeting Transcriber, Clipboard, or Dev Ports—or pick Notch / Square / Floating Pill and drag the corner to resize.',
+      'Click + right inside the tab bar to toggle Meeting Transcriber, Focus Timer, Clipboard, or Dev Ports—or pick Notch / Square / Floating Pill and drag the corner to resize.',
   },
 ];
 
 export const VELA_INSTALL: string[] = [
-  'Download Vela.dmg (~2.3 MB DMG · 3.8 MB installed; enabling all 9 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications.',
+  'Download Vela.dmg (~2.2 MB DMG · 3.5 MB installed; enabling all 10 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.',
   'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
   'Vela auto-detects Claude Code, Antigravity & Codex CLI and connects hooks non-destructively while preserving your existing settings.',
   'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',
