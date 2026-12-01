@@ -130,8 +130,8 @@ function Plate({ layer, index, active, gap }: PlateProps): React.JSX.Element {
           <span>0{index + 1}</span>
         </div>
         <div className="space-y-[3px] px-3 py-2.5 font-mono text-[8.5px] leading-[1.45] text-muted-foreground sm:text-[10px] lg:text-[11.5px]">
-          {layer.sample.map((line) => (
-            <div key={line} className="truncate">
+          {layer.sample.map((line, lineIndex) => (
+            <div key={`${lineIndex}-${line}`} className="truncate">
               {line}
             </div>
           ))}

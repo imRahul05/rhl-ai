@@ -33,22 +33,12 @@ export function Header({ version }: HeaderProps): React.JSX.Element {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = React.useState<boolean>(false);
-  const [isHidden, setIsHidden] = React.useState<boolean>(false);
   const [isScrolled, setIsScrolled] = React.useState<boolean>(false);
   const [hovered, setHovered] = React.useState<string | null>(null);
   const { scrollY } = useScroll();
 
-  // Hide on scroll down, return on scroll up. State flips only at thresholds.
   useMotionValueEvent(scrollY, 'change', (latest) => {
-    const previous = scrollY.getPrevious() ?? 0;
     setIsScrolled(latest > 12);
-    if (latest < 120) {
-      setIsHidden(false);
-    } else if (latest > previous + 4) {
-      setIsHidden(true);
-    } else if (latest < previous - 4) {
-      setIsHidden(false);
-    }
   });
 
   React.useEffect(() => {
@@ -62,20 +52,15 @@ export function Header({ version }: HeaderProps): React.JSX.Element {
 
   const activeHref = NAV_ITEMS.find((item) => pathname?.startsWith(item.href))?.href ?? null;
   const pillHref = hovered ?? activeHref;
-  const visible = !isHidden || isMenuOpen;
 
   return (
-    <motion.header
+    <header
       className={cn(
         'sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-300',
         isScrolled || isMenuOpen
           ? 'border-border bg-background/85 backdrop-blur-md'
           : 'border-transparent bg-transparent',
       )}
-      initial={false}
-      animate={{ y: visible ? 0 : '-100%' }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      onFocusCapture={() => setIsHidden(false)}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-7">
@@ -253,6 +238,6 @@ export function Header({ version }: HeaderProps): React.JSX.Element {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }
