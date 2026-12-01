@@ -36,6 +36,23 @@ import {
   type NowPlayingSettings,
 } from '@/components/vela/now-playing';
 import { NowPlayingOptions, type ApprovalStyle } from '@/components/vela/now-playing-options';
+import {
+  AlertGroup,
+  CAMERA_WIDTH_PX,
+  HapticPulse,
+  HoverPeekRow,
+  PeekMeasurer,
+  SessionsPanel,
+  SIM_SESSIONS,
+  SNOOZE_SECONDS,
+  VelaV19Options,
+  sessionStatus,
+  usePrefersReducedMotion,
+  useSimClock,
+  type ApprovalKind,
+  type PeekScenario,
+  type PeekText,
+} from '@/components/vela/vela-v19';
 
 type NotchMode = 'collapsed' | 'approval' | 'expanded';
 type NotchShape = 'notch' | 'square' | 'pill';
@@ -162,7 +179,13 @@ function formatTimer(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function NotchSimulator(): React.JSX.Element {
+const PEEK_DELAY_MS = 350;
+
+export function NotchSimulator({
+  installedSize,
+}: {
+  readonly installedSize: string;
+}): React.JSX.Element {
   const [mode, setMode] = useState<NotchMode>('expanded');
   const [shape, setShape] = useState<NotchShape>('notch');
   const [size, setSize] = useState<NotchSize>('default');
@@ -204,6 +227,23 @@ export function NotchSimulator(): React.JSX.Element {
   const [desk, setDesk] = useState<DesktopAppearance>('dark');
   const [approvalStyle, setApprovalStyle] = useState<ApprovalStyle>('compact');
   const stageRef = useRef<HTMLDivElement>(null);
+
+  // v1.9: Hover Peek, subagent approvals, haptic stand-in, Snooze
+  const clock = useSimClock();
+  const reducedMotion = usePrefersReducedMotion();
+  const [peekOn, setPeekOn] = useState<boolean>(true);
+  const [peekScenario, setPeekScenario] = useState<PeekScenario>('working');
+  const [peekHover, setPeekHover] = useState<boolean>(false);
+  const [peekPreview, setPeekPreview] = useState<boolean>(false);
+  const [peekWing, setPeekWing] = useState<number>(90);
+  const peekTimerRef = useRef<number | null>(null);
+  const peekPreviewTimerRef = useRef<number | null>(null);
+  const [hapticsOn, setHapticsOn] = useState<boolean>(true);
+  const [hapticTick, setHapticTick] = useState<number>(0);
+  const [approvalKind, setApprovalKind] = useState<ApprovalKind>('subagent');
+  const [alertCount, setAlertCount] = useState<number>(1);
+  const [snoozeUntil, setSnoozeUntil] = useState<number | null>(null);
+  const snoozeLeft = snoozeUntil === null ? 0 : Math.max(0, snoozeUntil - clock);
 
   // Activity + Handoff state
   const [events, setEvents] = useState<readonly SimEvent[]>(INITIAL_EVENTS);
@@ -382,25 +422,53 @@ export function NotchSimulator(): React.JSX.Element {
     };
   }, []);
 
+  const pulseHaptic = useCallback(() => {
+    if (hapticsOn) setHapticTick((t) => t + 1);
+  }, [hapticsOn]);
+
+  const clearPeekTimers = useCallback(() => {
+    if (peekTimerRef.current !== null) {
+      window.clearTimeout(peekTimerRef.current);
+      peekTimerRef.current = null;
+    }
+  }, []);
+
+  const startPeekPreview = useCallback(() => {
+    if (peekPreviewTimerRef.current !== null) window.clearTimeout(peekPreviewTimerRef.current);
+    setPeekPreview(true);
+    peekPreviewTimerRef.current = window.setTimeout(() => {
+      setPeekPreview(false);
+      peekPreviewTimerRef.current = null;
+    }, 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+      if (peekPreviewTimerRef.current !== null) window.clearTimeout(peekPreviewTimerRef.current);
+    };
+  }, []);
+
   const handleApprovalDecision = useCallback(
     (decision: 'allow' | 'deny') => {
+      pulseHaptic();
       setMode('collapsed');
       const nextEvent: SimEvent = {
         id: `appr-${Date.now()}`,
         source: 'Claude Code',
         accent: '#E07B54',
         status: 'done',
-        title: decision === 'allow' ? 'Approved · npm test' : 'Denied · npm test',
+        title: decision === 'allow' ? 'Approved · Bash' : 'Denied · Bash',
         message:
           decision === 'allow'
-            ? 'Command allowed from Vela Notch — 24/24 tests passed.'
-            : 'Command blocked from Vela Notch.',
+            ? 'Subagent Explore ran swift test — 24/24 tests passed.'
+            : 'Subagent Explore was blocked from Vela Notch.',
         timeLabel: 'just now',
       };
       setEvents((prev) => [nextEvent, ...prev]);
       showToast(decision === 'allow' ? 'Approved Claude Code command (⌘↩)' : 'Denied Claude Code command (⌘⌫)');
     },
-    [showToast],
+    [showToast, pulseHaptic],
   );
 
   // Keyboard shortcuts matching the real macOS app
@@ -431,12 +499,12 @@ export function NotchSimulator(): React.JSX.Element {
         setDrawer('none');
         return;
       }
-      if (mode === 'approval' && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (mode === 'approval' && approvalKind === 'subagent' && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         handleApprovalDecision('allow');
         return;
       }
-      if (mode === 'approval' && (e.metaKey || e.ctrlKey) && e.key === 'Backspace') {
+      if (mode === 'approval' && approvalKind === 'subagent' && (e.metaKey || e.ctrlKey) && e.key === 'Backspace') {
         e.preventDefault();
         handleApprovalDecision('deny');
         return;
@@ -466,6 +534,7 @@ export function NotchSimulator(): React.JSX.Element {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     mode,
+    approvalKind,
     visibleTabs,
     effectiveTab,
     handleToggleNotch,
@@ -614,6 +683,32 @@ export function NotchSimulator(): React.JSX.Element {
   const bubbleSide = npSettings.layout === 'left' ? 'left' : 'right';
   const trackProgress = nowPlaying.position / nowPlaying.track.durationSec;
 
+  const peekVisible =
+    peekOn && (peekHover || peekPreview) && mode === 'collapsed' && !isDemoOverlay && !cardVisible;
+  const claudeSession = SIM_SESSIONS[0];
+  const lastEvent = events[0];
+  const peekText: PeekText = useMemo(() => {
+    switch (peekScenario) {
+      case 'approval':
+        return { left: 'Approve Bash?', right: 'subagent: Explore' };
+      case 'working':
+        return {
+          left: 'Claude Code',
+          right: claudeSession ? sessionStatus(claudeSession, clock) : 'working',
+        };
+      case 'music':
+        return { left: nowPlaying.track.title, right: nowPlaying.track.artist };
+      case 'last':
+        return {
+          left: lastEvent?.source ?? 'Claude Code',
+          right: lastEvent?.title ?? 'No events yet',
+        };
+      default:
+        return { left: 'All quiet', right: '6 adapters ready' };
+    }
+  }, [peekScenario, clock, claudeSession, nowPlaying.track.title, nowPlaying.track.artist, lastEvent]);
+  const peekWidth = 2 * peekWing + CAMERA_WIDTH_PX;
+
   const openNowPlaying = useCallback(() => {
     cancelDictationDemo();
     clearBatteryDemo();
@@ -711,8 +806,23 @@ export function NotchSimulator(): React.JSX.Element {
               expanded={cardVisible}
               onClick={() => setCardOpen((v) => !v)}
             />
+            <HapticPulse tick={hapticTick} radiusClass={notchRadiusClass} />
+            {peekOn && <PeekMeasurer text={peekText} onWing={setPeekWing} />}
           <div
-            className={`pointer-events-auto relative overflow-hidden border bg-black text-white transition-all duration-300 ${notchRadiusClass} ${
+            style={peekVisible ? { width: `min(calc(100vw - 16px), ${peekWidth}px)` } : undefined}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse' || !peekOn || mode !== 'collapsed') return;
+              clearPeekTimers();
+              peekTimerRef.current = window.setTimeout(() => {
+                setPeekHover(true);
+                peekTimerRef.current = null;
+              }, PEEK_DELAY_MS);
+            }}
+            onPointerLeave={() => {
+              clearPeekTimers();
+              setPeekHover(false);
+            }}
+            className={`pointer-events-auto relative overflow-hidden border bg-black text-white transition-all duration-300 motion-reduce:transition-none ${notchRadiusClass} ${
               mode === 'collapsed'
                 ? dictationSim.active
                   ? 'w-[min(94vw,472px)]'
@@ -849,6 +959,9 @@ export function NotchSimulator(): React.JSX.Element {
                   }
                   setBatterySim((prev) => ({ ...prev, active: false, fillPercent: 0 }));
                   setCardOpen(false);
+                  setPeekHover(false);
+                  setPeekPreview(false);
+                  pulseHaptic();
                   setMode('expanded');
                 }}
                 className={`relative flex w-full flex-col justify-between text-left transition-all duration-300 ${
@@ -861,7 +974,9 @@ export function NotchSimulator(): React.JSX.Element {
                 }
                 aria-expanded={wingsInNotch ? cardVisible : undefined}
               >
-                {wingsInNotch ? (
+                {peekVisible ? (
+                  <HoverPeekRow text={peekText} />
+                ) : wingsInNotch ? (
                   <MusicWings
                     track={nowPlaying.track}
                     layout={npSettings.layout}
@@ -923,34 +1038,59 @@ export function NotchSimulator(): React.JSX.Element {
               </button>
             )}
 
-            {/* 2. APPROVAL TOAST MODE */}
+            {peekVisible && (
+              <span className="sr-only" role="status">
+                {peekText.left}, {peekText.right}
+              </span>
+            )}
+
+            {/* 2. APPROVAL TOAST MODE (subagent-aware, with an expired state) */}
             {mode === 'approval' && approvalStyle === 'compact' && (
-              <div
-                className="flex h-9 w-full items-center justify-between px-3 max-sm:px-2"
-                title="Claude Code wants to run: swift test --filter VelaSelfTest"
-              >
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-orange-300 max-sm:text-[10px]">
-                  <span aria-hidden="true" className="size-[7px] rounded-full bg-orange-500 max-sm:hidden" />
-                  Claude Code
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label="Deny Claude Code command (⌘⌫)"
-                    onClick={() => handleApprovalDecision('deny')}
-                    className="grid size-5 place-items-center rounded-full bg-white/10 text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
-                  >
-                    <X className="size-3" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Allow Claude Code command (⌘↩)"
-                    onClick={() => handleApprovalDecision('allow')}
-                    className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition-colors hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-400 max-sm:px-2 max-sm:text-[10px]"
-                  >
-                    Allow<span className="max-sm:hidden"> ⌘↩</span>
-                  </button>
-                </span>
+              <div title="Claude Code · Approve Bash? · subagent: Explore · session 2 of 3 (vela)">
+                <div className="flex h-9 w-full items-center justify-between px-3 max-sm:px-2">
+                  <span className="flex items-center gap-1.5 text-[11px] font-semibold text-orange-300 max-sm:text-[10px]">
+                    <span aria-hidden="true" className="size-[7px] rounded-full bg-orange-500 max-sm:hidden" />
+                    Claude Code
+                  </span>
+                  {approvalKind === 'subagent' && (
+                    <span className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Deny Bash from subagent Explore (⌘⌫)"
+                        onClick={() => handleApprovalDecision('deny')}
+                        className="grid size-5 place-items-center rounded-full bg-white/10 text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
+                      >
+                        <X className="size-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Allow Bash from subagent Explore (⌘↩)"
+                        onClick={() => handleApprovalDecision('allow')}
+                        className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition-colors hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky-400 max-sm:px-2 max-sm:text-[10px]"
+                      >
+                        Allow<span className="max-sm:hidden"> ⌘↩</span>
+                      </button>
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 pb-2 text-[10.5px] max-sm:px-2">
+                  {approvalKind === 'subagent' ? (
+                    <>
+                      <span className="min-w-0 truncate font-medium text-white/85">
+                        Approve Bash? <span className="text-white/50">· subagent: Explore</span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[9.5px] text-white/40">#2 vela</span>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => showToast('Simulated: jumped to the Claude Code terminal session')}
+                      className="w-full rounded-full bg-white/10 px-2.5 py-1 text-center font-semibold text-white/80 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-sky-400"
+                    >
+                      Expired · Open terminal
+                    </button>
+                  )}
+                </div>
               </div>
             )}
             {mode === 'approval' && approvalStyle === 'expanded' && (
@@ -959,32 +1099,50 @@ export function NotchSimulator(): React.JSX.Element {
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="size-4 text-amber-400" />
                     <span className="font-mono text-[11px] font-semibold text-orange-400">
-                      Claude Code · Permission Request
+                      Claude Code · #2 vela
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-white/45">⌘↩ / ⌘⌫</span>
+                  <span className="font-mono text-[10px] text-white/45">
+                    {approvalKind === 'subagent' ? '⌘↩ / ⌘⌫' : 'expired'}
+                  </span>
                 </div>
                 <p className="mt-1.5 text-xs font-medium text-white">
-                  Run shell command in <span className="font-mono text-sky-300">Vela</span>?
+                  Approve Bash? <span className="text-white/55">· subagent: Explore</span>
                 </p>
-                <div className="mt-2 rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1.5 font-mono text-[11px] text-slate-200">
+                <div
+                  className={`mt-2 rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1.5 font-mono text-[11px] text-slate-200 ${
+                    approvalKind === 'expired' ? 'opacity-50' : ''
+                  }`}
+                >
                   swift test --filter VelaSelfTest
                 </div>
                 <div className="mt-3 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleApprovalDecision('deny')}
-                    className="rounded-full bg-red-500/20 px-3 py-1 text-[11px] font-semibold text-red-300 transition-colors hover:bg-red-500/30"
-                  >
-                    Deny
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleApprovalDecision('allow')}
-                    className="rounded-full bg-emerald-400 px-3.5 py-1 text-[11px] font-semibold text-black transition-colors hover:bg-emerald-300"
-                  >
-                    Allow
-                  </button>
+                  {approvalKind === 'subagent' ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleApprovalDecision('deny')}
+                        className="rounded-full bg-red-500/20 px-3 py-1 text-[11px] font-semibold text-red-300 transition-colors hover:bg-red-500/30"
+                      >
+                        Deny
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApprovalDecision('allow')}
+                        className="rounded-full bg-emerald-400 px-3.5 py-1 text-[11px] font-semibold text-black transition-colors hover:bg-emerald-300"
+                      >
+                        Allow
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => showToast('Simulated: jumped to the Claude Code terminal session')}
+                      className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/15"
+                    >
+                      Expired · Open terminal
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -1181,7 +1339,22 @@ export function NotchSimulator(): React.JSX.Element {
 
                 {/* TAB 1: ACTIVITY + AGENT HANDOFF */}
                 {effectiveTab === 'activity' && (
-                  <div className="mt-2.5 max-h-[290px] space-y-2 overflow-y-auto pr-0.5">
+                  <div className="mt-2.5 max-h-[330px] space-y-2 overflow-y-auto pr-0.5">
+                    <SessionsPanel clock={clock} />
+                    <AlertGroup
+                      count={alertCount}
+                      snoozeLeftSeconds={snoozeLeft}
+                      onSnooze={() => {
+                        pulseHaptic();
+                        setSnoozeUntil(clock + SNOOZE_SECONDS);
+                        showToast('Snoozed for 10m. Repeats are counted, not shown.');
+                      }}
+                      onResume={() => setSnoozeUntil(null)}
+                      onRepeat={() => {
+                        setAlertCount((n) => n + 1);
+                        if (snoozeLeft > 0) showToast('Snoozed: repeat counted silently');
+                      }}
+                    />
                     {events.map((ev) => {
                       const isPickerOpen = handoffCardId === ev.id;
                       const isOutputOpen = expandedOutputIds.includes(ev.id);
@@ -1553,7 +1726,7 @@ export function NotchSimulator(): React.JSX.Element {
                         <WandSparkles className="size-3 text-emerald-400" />
                         Storage Heatmap · Safe Trash Preview
                       </span>
-                      <span className="font-mono text-white/50">Vela footprint: 4.1 MB</span>
+                      <span className="font-mono text-white/50">Vela footprint: {installedSize}</span>
                     </div>
                     <div className="grid grid-cols-6 gap-1.5 font-mono text-[10px] text-white">
                       <button
@@ -1694,6 +1867,7 @@ export function NotchSimulator(): React.JSX.Element {
               onClick={() => {
                 cancelDictationDemo();
                 clearBatteryDemo();
+                setApprovalKind('subagent');
                 setMode('approval');
                 if (musicShown) {
                   showToast(
@@ -1705,7 +1879,19 @@ export function NotchSimulator(): React.JSX.Element {
               }}
               className="rounded-md border border-amber-400/35 bg-amber-400/15 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-200 transition-colors hover:bg-amber-400/25"
             >
-              Claude Approval
+              Subagent Approval
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cancelDictationDemo();
+                clearBatteryDemo();
+                setApprovalKind('expired');
+                setMode('approval');
+              }}
+              className="rounded-md border border-white/25 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-medium text-white/80 transition-colors hover:bg-white/20"
+            >
+              Expired Approval
             </button>
             <button
               type="button"
@@ -1747,11 +1933,37 @@ export function NotchSimulator(): React.JSX.Element {
             <span className="font-mono text-[11px] text-emerald-300">{toastFeedback}</span>
           ) : (
             <span className="font-mono text-[10.5px] text-white/45">
-              Keys: ⌥Space Toggle · ←/→ Tabs · 1–5 Jump · ⌘↩/⌘⌫ Approve/Deny · Esc Close
+              Hover the closed notch for Hover Peek · ⌥Space Toggle · ←/→ Tabs · ⌘↩/⌘⌫ Approve/Deny · Esc Close
             </span>
           )}
         </div>
       </div>
+
+      <VelaV19Options
+        peekOn={peekOn}
+        scenario={peekScenario}
+        haptics={hapticsOn}
+        reducedMotion={reducedMotion}
+        onPeekOn={(next) => {
+          setPeekOn(next);
+          if (!next) {
+            setPeekHover(false);
+            setPeekPreview(false);
+          }
+        }}
+        onScenario={(next) => {
+          setPeekScenario(next);
+          setMode('collapsed');
+          setCardOpen(false);
+          startPeekPreview();
+        }}
+        onHaptics={setHapticsOn}
+        onPreview={() => {
+          setMode('collapsed');
+          setCardOpen(false);
+          startPeekPreview();
+        }}
+      />
 
       <NowPlayingOptions
         settings={npSettings}

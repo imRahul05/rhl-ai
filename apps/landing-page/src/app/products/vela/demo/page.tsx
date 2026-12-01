@@ -5,18 +5,22 @@ import Link from 'next/link';
 import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import { NotchSimulator } from '@/components/vela/notch-simulator';
 import { VELA } from '@/content/vela';
+import { getVelaSizes } from '@/lib/vela-release';
 
 export const metadata: Metadata = {
   title: 'Interactive Notch Demo — Vela',
   description:
-    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, play with the v1.8 Now Playing wings, bubble and Liquid Glass card, test Agent Handoff, compact Claude Code approvals, Meeting Transcriber, and Notch shapes before downloading.',
+    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, hover the notch for Hover Peek, try subagent approvals, snooze alerts, play with Now Playing and the Liquid Glass card, test Agent Handoff, Meeting Transcriber, and Notch shapes before downloading.',
   icons: {
     icon: '/products/vela/logo.png',
     apple: '/products/vela/logo.png',
   },
 };
 
-export default function VelaDemoPage(): React.JSX.Element {
+export const revalidate = 3600;
+
+export default async function VelaDemoPage(): Promise<React.JSX.Element> {
+  const sizes = await getVelaSizes();
   return (
     <div className="min-h-screen border-b border-border bg-background py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -33,9 +37,9 @@ export default function VelaDemoPage(): React.JSX.Element {
               Try Vela in your browser
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Interactive macOS desktop simulation — try Now Playing (notch wings, separate bubble
-              and the Liquid Glass card), keyboard shortcuts, Agent Handoff, Claude Code approvals,
-              plugins, and Notch shapes before downloading.
+              Interactive macOS desktop simulation — try Hover Peek, subagent approvals, Snooze, turn
+              timers, Now Playing, keyboard shortcuts, Agent Handoff, plugins, and Notch shapes
+              before downloading.
             </p>
           </div>
 
@@ -44,15 +48,15 @@ export default function VelaDemoPage(): React.JSX.Element {
             className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
           >
             <Download className="size-4" aria-hidden="true" />
-            Download Vela.dmg (~1.65 MB)
+            Download Vela.dmg ({sizes.dmg})
           </TrackedDownloadLink>
         </div>
 
-        <NotchSimulator />
+        <NotchSimulator installedSize={sizes.installed} />
 
         <p className="mt-5 text-center font-mono text-[11px] text-muted-foreground">
-          Browser preview of {VELA.name} · Real Mac app runs 100% natively in Swift 6 (~1.65 MB DMG
-          · 4.1 MB installed · 0% idle CPU).
+          Browser preview of {VELA.name} · Real Mac app runs 100% natively in Swift 6 ({sizes.dmg} DMG
+          · {sizes.installed} installed · 0% idle CPU).
         </p>
       </div>
     </div>

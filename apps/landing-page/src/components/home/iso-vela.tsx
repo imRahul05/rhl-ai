@@ -47,7 +47,7 @@ const PLUGIN_CUBES: PluginCube[] = [
  * three parallel agent transmitters beaming into the notch from the left,
  * and three modular opt-in plugin cubes snapping into the right.
  */
-export function IsoVela(): React.JSX.Element {
+export function IsoVela({ dmgLabel }: { dmgLabel: string }): React.JSX.Element {
   const reduce = usePrefersReducedMotion();
   const ref = React.useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.35 });
@@ -187,7 +187,7 @@ export function IsoVela(): React.JSX.Element {
               letterSpacing={0.6}
               transform={topFaceTransform(iso, -0.06, 1.32, 0.79)}
             >
-              3 LIVE · 1.65 MB
+              3 LIVE · {dmgLabel}
             </text>
           </IsoBox>
 

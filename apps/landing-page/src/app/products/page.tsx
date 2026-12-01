@@ -7,7 +7,8 @@ import { Reveal } from '@/components/motion/reveal';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { getPackageVersion } from '@/lib/repo';
 import { SHORTLIST } from '@/content/shortlist';
-import { VELA } from '@/content/vela';
+import { VELA, velaSummary } from '@/content/vela';
+import { getVelaSizes } from '@/lib/vela-release';
 
 /** Shown as `v<version>` from the package's own package.json at build time. */
 const v = (dir: string): string => {
@@ -114,12 +115,12 @@ const PRODUCTS: ProductItem[] = [
     id: 'vela',
     name: VELA.name,
     logo: VELA.logo,
-    packageScope: 'macOS 26+ · Native Swift 6 (~1.65 MB DMG · 4.1 MB app)',
+    packageScope: 'macOS 26+ · Native Swift 6',
     category: 'MACOS NOTCH COMPANION',
     version: 'Latest',
     status: 'Free DMG',
     headline: 'Your MacBook notch, upgraded for AI coding agents and opt-in Mac utilities.',
-    description: VELA.summary,
+    description: '',
     installCommand: VELA.download,
     installLabel: 'Download Vela.dmg → Drag to Applications → Press ⌃⌥Space',
     href: '/products/vela',
@@ -170,7 +171,19 @@ const PRODUCTS: ProductItem[] = [
   },
 ];
 
-export default function ProductsPage(): React.JSX.Element {
+export const revalidate = 3600;
+
+export default async function ProductsPage(): Promise<React.JSX.Element> {
+  const sizes = await getVelaSizes();
+  const products = PRODUCTS.map((product) =>
+    product.id === 'vela'
+      ? {
+          ...product,
+          packageScope: `macOS 26+ · Native Swift 6 (${sizes.dmg} DMG · ${sizes.installed} app)`,
+          description: velaSummary(sizes),
+        }
+      : product,
+  );
   return (
     <div className="flex flex-1 flex-col bg-background text-foreground transition-colors">
       <main id="main" className="flex-1">
@@ -200,7 +213,7 @@ export default function ProductsPage(): React.JSX.Element {
         <section className="py-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="divide-y divide-border">
-              {PRODUCTS.map((product) => (
+              {products.map((product) => (
                 <Reveal
                   key={product.id}
                   className="py-12 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"

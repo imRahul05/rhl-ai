@@ -7,13 +7,22 @@ export const VELA = {
   name: 'Vela',
   logo: '/products/vela/logo.png',
   tagline: 'Your MacBook notch, upgraded for AI workflows.',
-  summary:
-    'A ~1.65 MB native Swift 6 DMG (4.1 MB installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 12 opt-in plugins (+~10 KB total) including Now Playing, Cross-Agent Handoff & an on-device Meeting Transcriber.',
   repo: 'https://github.com/imRahul05/vela',
   download: 'https://github.com/imRahul05/vela/releases/latest/download/Vela.dmg',
   platform: 'macOS 26+ · Apple Silicon · Native Swift 6 & SwiftUI',
   shortcut: '⌃⌥Space',
 } as const;
+
+/** Display sizes injected by the server from `getVelaSizes()`; never hard-code them. */
+export interface VelaSizeText {
+  version: string;
+  dmg: string;
+  installed: string;
+}
+
+export function velaSummary(sizes: VelaSizeText): string {
+  return `A ${sizes.dmg} native Swift 6 DMG (${sizes.installed} installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with zero-config hooks and 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 12 opt-in plugins (+~10 KB total) including Now Playing, Cross-Agent Handoff & an on-device Meeting Transcriber.`;
+}
 
 export interface VelaFeature {
   tag: string;
@@ -57,6 +66,36 @@ export const VELA_FEATURES: VelaFeature[] = [
     tag: 'Liquid Glass',
     title: 'Native Liquid Glass, smoother notch morph & compact approvals',
     body: 'The Floating Pill, Setup and Phone Companion windows adopt native macOS 26 Liquid Glass, and the notch opens and closes with a smoother morph. Compact approval prompts (Allow ⌘↩ / Deny) fit a width-only notch, with Expanded optional, and a pending approval is never replaced by "waiting for input".',
+    ai: false,
+  },
+  {
+    tag: 'Zero-config hooks',
+    title: 'Agent hooks wire themselves on first launch',
+    body: 'Vela detects the agents you have installed and connects their hooks the first time it opens: no AI, no manual setup. Later upgrades add new hook events on their own, keep your own hooks, back up what they touch, and respect any agent you disconnected.',
+    ai: false,
+  },
+  {
+    tag: 'Approvals',
+    title: 'Subagent-aware Claude Code approvals',
+    body: 'Prompts name who is asking ("Approve Bash? · subagent: Explore"), expired approvals show "Expired · Open terminal" instead of a dead button, and parallel sessions are told apart so you never allow the wrong one.',
+    ai: false,
+  },
+  {
+    tag: 'Hover Peek',
+    title: 'Rest on the notch for a Dynamic-Island split line',
+    body: 'Hover the collapsed notch and it answers in two wings around the camera: what on the left, state on the right. "Claude Code | working · 3m", "Song | Artist", or "All quiet | 6 adapters ready" when idle.',
+    ai: false,
+  },
+  {
+    tag: 'Polish',
+    title: 'Haptics, accessibility, timers & Snooze',
+    body: 'Trackpad haptics, Reduce Motion and VoiceOver labels, per-agent turn timers ("working · 3m"), alert Snooze 10m with ×N grouping, a notch that follows your chosen display back when it reconnects, a Liquid Glass Setup window, and ⌃⌥, to open Setup.',
+    ai: false,
+  },
+  {
+    tag: 'Efficiency',
+    title: 'Even lower idle CPU',
+    body: 'Timers only run while visible and clipboard polling adapts to activity, so Vela stays out of the way when nothing is happening.',
     ai: false,
   },
 ];
@@ -235,9 +274,11 @@ export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
   },
 ];
 
-export const VELA_INSTALL: string[] = [
-  'Download Vela.dmg (~1.65 MB DMG · 4.1 MB installed; enabling all 12 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.',
+export function velaInstall(sizes: VelaSizeText): string[] {
+  return [
+  `Download Vela.dmg (${sizes.dmg} DMG · ${sizes.installed} installed; enabling all 12 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.`,
   'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
-  'Vela auto-detects Claude Code, Antigravity & Codex CLI and connects hooks non-destructively while preserving your existing settings.',
+  'Vela auto-detects Claude Code, Antigravity & Codex CLI and wires their hooks on first launch (no setup), non-destructively and with a backup of your existing settings.',
   'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',
-];
+  ];
+}

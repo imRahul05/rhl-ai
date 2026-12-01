@@ -13,30 +13,35 @@ import {
 import { IsoVela } from '@/components/home/iso-vela';
 import { Reveal } from '@/components/motion/reveal';
 import { Spotlight } from '@/components/motion/spotlight';
+import { getVelaSizes } from '@/lib/vela-release';
 import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import {
   VELA,
   VELA_FEATURES,
   VELA_FIRST_MINUTE,
-  VELA_INSTALL,
+  velaInstall,
+  velaSummary,
   VELA_PLUGINS,
 } from '@/content/vela';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Vela — native macOS notch companion & plugin hub · RHL AI',
-  description: VELA.summary,
+  description:
+    'Native macOS notch companion for AI coding agents: zero-config hooks, subagent-aware approvals, Hover Peek, Now Playing and 12 opt-in plugins.',
   icons: {
     icon: '/products/vela/logo.png',
     apple: '/products/vela/logo.png',
   },
 };
 
-const FACTS: { value: string; label: string }[] = [
-  { value: '~1.65 MB', label: 'DMG download (4.1 MB app · +10 KB all 12 plugins)' },
+function buildFacts(sizes: { dmg: string; installed: string }): { value: string; label: string }[] {
+  return [
+  { value: sizes.dmg, label: `DMG download (${sizes.installed} app · +10 KB all 12 plugins)` },
   { value: '0%', label: 'idle CPU & zero Electron bloat' },
   { value: '12', label: 'opt-in plugins (0 KB extra binary size)' },
   { value: '100%', label: 'on-device AI & AES-256 encrypted' },
-];
+  ];
+}
 
 const PRIVACY: string[] = [
   'The local event server binds strictly to 127.0.0.1:7878—no external traffic unless you explicitly enable 5G Phone Companion.',
@@ -65,7 +70,16 @@ function ExternalLink({
   );
 }
 
-export default function VelaPage(): React.JSX.Element {
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sizes = await getVelaSizes();
+  return { ...baseMetadata, description: velaSummary(sizes) };
+}
+
+export default async function VelaPage(): Promise<React.JSX.Element> {
+  const sizes = await getVelaSizes();
+  const FACTS = buildFacts(sizes);
   return (
     <main id="main" className="flex-1">
       {/* Hero */}
@@ -107,7 +121,7 @@ export default function VelaPage(): React.JSX.Element {
               {VELA.name}. <span className="text-muted-foreground">{VELA.tagline}</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {VELA.summary}
+              {velaSummary(sizes)}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <TrackedDownloadLink
@@ -132,7 +146,7 @@ export default function VelaPage(): React.JSX.Element {
             </p>
           </div>
           <div className="flex justify-center lg:col-span-5 lg:justify-end">
-            <IsoVela />
+            <IsoVela dmgLabel={sizes.dmg} />
           </div>
         </div>
 
@@ -260,7 +274,7 @@ export default function VelaPage(): React.JSX.Element {
                       Opt-In Cleaner · Finviz-Style Treemap
                     </p>
                     <span className="font-mono text-[11px] text-muted-foreground">
-                      Vela footprint: 4.1 MB
+                      Vela footprint: {sizes.installed}
                     </span>
                   </div>
                   <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
@@ -698,7 +712,7 @@ export default function VelaPage(): React.JSX.Element {
                   <div className="lg:col-span-5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
-                        Opt-In Now Playing · New in v1.8
+                        Opt-In Now Playing
                       </p>
                       <span className="font-mono text-[11px] text-emerald-500">0% CPU when off</span>
                     </div>
@@ -811,7 +825,7 @@ export default function VelaPage(): React.JSX.Element {
               Install only what you use. Remove anytime.
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Every plugin ships dormant inside the 4.1 MB native Swift binary using built-in macOS
+              Every plugin ships dormant inside the {sizes.installed} native Swift binary using built-in macOS
               frameworks—zero Electron, zero Node/Python runtime. Uninstalled plugins render no tabs
               and use 0% CPU; enabling all 12 plugins adds only ~10 KB of JSON config on disk.
             </p>
@@ -862,7 +876,7 @@ export default function VelaPage(): React.JSX.Element {
               Drag to Applications. Done.
             </h2>
             <ol className="mt-8 space-y-4">
-              {VELA_INSTALL.map((step, index) => (
+              {velaInstall(sizes).map((step, index) => (
                 <li key={step} className="grid grid-cols-[2rem_1fr] gap-x-3 text-sm">
                   <span className="font-mono text-xs text-primary">0{index + 1}</span>
                   <span className="leading-relaxed text-foreground/90">{step}</span>

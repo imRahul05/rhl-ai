@@ -1,10 +1,11 @@
 import { buildLlmsTxt } from '@/lib/llms';
+import { getVelaSizes } from '@/lib/vela-release';
 
-/** Plain-text Markdown for LLMs and coding agents (https://llmstxt.org). Built once, at build time. */
-export const dynamic = 'force-static';
+/** Plain-text Markdown for LLMs and coding agents (https://llmstxt.org). Rebuilt hourly so live Vela sizes stay current. */
+export const revalidate = 3600;
 
-export function GET(): Response {
-  return new Response(buildLlmsTxt(), {
+export async function GET(): Promise<Response> {
+  return new Response(buildLlmsTxt(await getVelaSizes()), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 }
