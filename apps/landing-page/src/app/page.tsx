@@ -6,9 +6,13 @@ import { ProductBento } from '@/components/home/product-bento';
 import { CommandMarquee } from '@/components/home/command-marquee';
 import { Principles } from '@/components/home/principles';
 import { ShortlistSpotlight } from '@/components/home/shortlist-spotlight';
+import { VelaSpotlight } from '@/components/home/vela-spotlight';
 import { FinalCta } from '@/components/home/final-cta';
 import { getAllSkills } from '@/lib/skills';
 import { getRepoFacts } from '@/lib/repo';
+import { getVelaSizes } from '@/lib/vela-release';
+
+export const revalidate = 3600;
 
 const MARQUEE_COMMANDS: string[] = [
   'rhl skill list',
@@ -19,9 +23,10 @@ const MARQUEE_COMMANDS: string[] = [
   'rhl create nextjs',
 ];
 
-export default function HomePage(): React.JSX.Element {
+export default async function HomePage(): Promise<React.JSX.Element> {
   const skills = getAllSkills();
   const repo = getRepoFacts();
+  const velaSizes = await getVelaSizes();
 
   const facts: HeroFact[] = [
     { value: skills.length, label: 'Agent skills', detail: skills.map((s) => s.slug).join(', ') },
@@ -52,6 +57,7 @@ export default function HomePage(): React.JSX.Element {
       <SkillAnatomy />
       <Pipeline />
       <ProductBento skills={skills} templates={repo.templates} />
+      <VelaSpotlight sizes={velaSizes} />
       <ShortlistSpotlight />
       <CommandMarquee commands={MARQUEE_COMMANDS} tags={tags} />
       <Principles />
