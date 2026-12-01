@@ -3,7 +3,8 @@ import { DIRECTIVES } from '@/content/directives';
 import { QUICKSTART_STEPS } from '@/content/quickstart';
 import { SITE_PAGES } from '@/content/site';
 import { SHORTLIST, SHORTLIST_FEATURES, SHORTLIST_INSTALL } from '@/content/shortlist';
-import { VELA, VELA_FEATURES, VELA_INSTALL, VELA_PLUGINS } from '@/content/vela';
+import { VELA, VELA_FEATURES, VELA_PLUGINS, velaInstall, velaSummary } from '@/content/vela';
+import type { VelaSizeText } from '@/content/vela';
 import { getPackageVersion, getRepoFacts, skillInstallCommand } from './repo';
 import { REPO_CONTENT } from './repo-content';
 import { getAllSkills, getSkillSource } from './skills';
@@ -80,7 +81,7 @@ function keyFacts(): string[] {
 }
 
 /** /llms.txt — the index. */
-export function buildLlmsTxt(): string {
+export function buildLlmsTxt(vela: VelaSizeText): string {
   const skills = getAllSkills();
   const { templates } = getRepoFacts();
   const out: string[] = [];
@@ -120,7 +121,7 @@ export function buildLlmsTxt(): string {
     `- [${SHORTLIST.name}](${url('/products/shortlist')}): ${SHORTLIST.summary} Download: ${SHORTLIST.download} · website: ${SHORTLIST.site} · source: ${SHORTLIST.repo} · licence: ${SHORTLIST.license} (source-available, not open source).`,
   );
   out.push(
-    `- [${VELA.name}](${url('/products/vela')}): ${VELA.summary} Platform: ${VELA.platform} · download: ${VELA.download}.`,
+    `- [${VELA.name}](${url('/products/vela')}): ${velaSummary(vela)} Platform: ${VELA.platform} · download: ${VELA.download}.`,
   );
   out.push('');
 
@@ -134,7 +135,7 @@ export function buildLlmsTxt(): string {
 }
 
 /** /llms-full.txt — everything, inline. */
-export function buildLlmsFullTxt(): string {
+export function buildLlmsFullTxt(vela: VelaSizeText): string {
   const skills = getAllSkills();
   const { templates, packages } = getRepoFacts();
   const out: string[] = [];
@@ -194,7 +195,7 @@ export function buildLlmsFullTxt(): string {
   out.push(`Licence: ${SHORTLIST.license}. ${SHORTLIST.licenseNote}`, '');
 
   out.push(`## ${VELA.name} (macOS notch companion)`, '');
-  out.push(`${VELA.tagline} ${VELA.summary}`, '');
+  out.push(`${VELA.tagline} ${velaSummary(vela)}`, '');
   out.push(`Page: ${url('/products/vela')} · platform: ${VELA.platform}`, '');
   for (const feature of VELA_FEATURES) {
     out.push(
@@ -206,7 +207,7 @@ export function buildLlmsFullTxt(): string {
     out.push(`- **${plugin.name}**: ${plugin.summary}`);
   }
   out.push('', 'Install:', '');
-  VELA_INSTALL.forEach((step, index) => out.push(`${index + 1}. ${step}`));
+  velaInstall(vela).forEach((step, index) => out.push(`${index + 1}. ${step}`));
   out.push('', `Download: ${VELA.download}`, '');
 
   out.push('## Agent skills', '');

@@ -15,7 +15,7 @@ interface SegmentOption<T extends string> {
   readonly label: string;
 }
 
-function Segmented<T extends string>({
+export function Segmented<T extends string>({
   label,
   value,
   options,
@@ -47,7 +47,7 @@ function Segmented<T extends string>({
   );
 }
 
-function OptionCard({
+export function OptionCard({
   title,
   note,
   children,
