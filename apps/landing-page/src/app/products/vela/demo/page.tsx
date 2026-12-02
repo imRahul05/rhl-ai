@@ -2,6 +2,7 @@ import { ArrowLeft, Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { FirstLaunchHelpLink } from '@/components/vela/first-launch/first-launch-help-link';
 import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import { NotchSimulator } from '@/components/vela/notch-simulator';
 import { VELA } from '@/content/vela';
@@ -43,6 +44,7 @@ export default async function VelaDemoPage(): Promise<React.JSX.Element> {
             </p>
           </div>
 
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
           <TrackedDownloadLink
             slug="vela"
             className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground hover:text-background"
@@ -50,6 +52,8 @@ export default async function VelaDemoPage(): Promise<React.JSX.Element> {
             <Download className="size-4" aria-hidden="true" />
             Download Vela.dmg ({sizes.dmg})
           </TrackedDownloadLink>
+          <FirstLaunchHelpLink className="link-line text-sm text-muted-foreground transition-colors hover:text-foreground" />
+          </div>
         </div>
 
         <NotchSimulator installedSize={sizes.installed} />

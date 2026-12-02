@@ -1,3 +1,4 @@
+import { FirstLaunchHelpLink } from '@/components/vela/first-launch/first-launch-help-link';
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -290,6 +291,7 @@ export default async function ProductsPage(): Promise<React.JSX.Element> {
                         {product.installLabel ? (
                           <a
                             href={product.installCommand}
+                            {...(product.id === 'vela' ? { 'data-vela-guide': 'download' } : {})}
                             className="text-muted-foreground hover:text-foreground"
                           >
                             <span className="text-primary mr-2">↓</span>
@@ -305,6 +307,13 @@ export default async function ProductsPage(): Promise<React.JSX.Element> {
                           {product.status}
                         </span>
                       </div>
+                      {product.id === 'vela' ? (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          <FirstLaunchHelpLink className="link-line text-foreground">
+                            First launch help
+                          </FirstLaunchHelpLink>
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 </Reveal>
