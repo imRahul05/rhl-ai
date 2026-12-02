@@ -97,7 +97,7 @@ function PluginCard({ plugin, isEnabled, onToggle }: PluginCardProps): React.JSX
 /**
  * Scroll-pinned horizontal plugin dock for Section 03 ("Opt-in plugin ecosystem").
  * Keeps 3 cards cleanly framed at once on desktop while vertical scroll smoothly glides
- * through all 11 plugins, paired with an interactive mini Notch Dock preview.
+ * through every plugin, paired with an interactive mini Notch Dock preview.
  */
 export function VelaPluginsDock({
   plugins,

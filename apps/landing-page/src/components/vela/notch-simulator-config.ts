@@ -2,6 +2,7 @@ import type { PeekText } from '@/components/vela/vela-v19';
 
 import type {
   AskRoute,
+  HoverMode,
   HandoffMode,
   HandoffTargetId,
   NotchShape,
@@ -84,7 +85,13 @@ export const INITIAL_PORTS: readonly SimPort[] = [
   { port: 8000, process: 'uvicorn', framework: 'FastAPI' },
 ];
 
-export const INITIAL_PLUGINS: PluginFlags = { handoff: true, meet: true, ports: true, clean: true };
+export const INITIAL_PLUGINS: PluginFlags = {
+  handoff: true,
+  meet: true,
+  ports: true,
+  clean: true,
+  stats: true,
+};
 
 export const SAMPLE_MEETING_LINES: readonly Omit<SimTranscriptLine, 'id' | 'starred'>[] = [
   { speaker: 'Speaker 1', text: 'Can we ship the new Notch simulator before the v1.6 release?' },
@@ -130,6 +137,7 @@ export const PLUGIN_ITEMS: readonly {
   { key: 'meet', name: 'Meeting Transcriber', desc: 'On-device You + Meeting → Apple Notes' },
   { key: 'ports', name: 'Local Dev Ports', desc: 'Open or kill localhost dev servers' },
   { key: 'clean', name: 'Storage Heatmap Cleaner', desc: 'Finviz-style macOS disk treemap' },
+  { key: 'stats', name: 'System Stats', desc: 'CPU, memory, battery & Vela itself, in the notch' },
 ];
 
 export const SHAPE_OPTIONS: readonly { readonly id: NotchShape; readonly label: string }[] = [
@@ -157,6 +165,7 @@ export const SIM_TABS: readonly SimTabDef[] = [
   { id: 'meet', label: 'Meet', plugin: 'meet' },
   { id: 'ports', label: 'Ports', plugin: 'ports' },
   { id: 'clean', label: 'Clean', plugin: 'clean' },
+  { id: 'stats', label: 'Stats', plugin: 'stats' },
 ];
 
 export function getVisibleTabs(plugins: PluginFlags): readonly SimTabDef[] {
@@ -174,3 +183,23 @@ export function handoffVerb(mode: HandoffMode): string {
 }
 
 export const IDLE_PEEK_TEXT: PeekText = { left: 'All quiet', right: '6 adapters ready' };
+
+export const HOVER_OPTIONS: readonly {
+  readonly id: HoverMode;
+  readonly label: string;
+  readonly note: string;
+}[] = [
+  {
+    id: 'expand',
+    label: 'Expand',
+    note: 'Rest ~200 ms and the hub opens like a click. It closes 400 ms after you leave.',
+  },
+  { id: 'peek', label: 'Peek', note: 'Wider split peek around the camera.' },
+  { id: 'off', label: 'Off', note: 'Hover does nothing.' },
+];
+
+/** Hover timings from the app (v1.10). */
+export const HOVER_OPEN_MS = 200;
+export const HOVER_CLOSE_MS = 400;
+/** Hover is ignored this long after a collapse so Esc with the pointer on the notch does not reopen. */
+export const HOVER_COOLDOWN_MS = 600;

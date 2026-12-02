@@ -4,6 +4,8 @@ import { BellOff, Clock3, Repeat } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { OptionCard, Segmented } from '@/components/vela/now-playing-options';
+import { HOVER_OPTIONS } from '@/components/vela/notch-simulator-config';
+import type { HoverMode } from '@/components/vela/notch-simulator-types';
 
 /* ------------------------------------------------------------------ */
 /* Shared types and helpers for the v1.9 simulator features            */
@@ -236,7 +238,9 @@ export function AlertGroup({
             )}
             <span className="text-white/40">{snoozed ? 'snoozed' : 'just now'}</span>
           </div>
-          <div className={`mt-0.5 truncate text-xs font-semibold ${snoozed ? 'text-white/50' : 'text-white'}`}>
+          <div
+            className={`mt-0.5 truncate text-xs font-semibold ${snoozed ? 'text-white/50' : 'text-white'}`}
+          >
             Rate limit reached (HTTP 429)
           </div>
           <div className="truncate text-[11px] text-white/55">
@@ -291,46 +295,46 @@ const PEEK_SCENARIOS: readonly { readonly value: PeekScenario; readonly label: s
 ];
 
 export function VelaV19Options({
-  peekOn,
+  hoverMode,
   scenario,
   haptics,
   reducedMotion,
-  onPeekOn,
+  onHoverMode,
   onScenario,
   onHaptics,
   onPreview,
 }: {
-  readonly peekOn: boolean;
+  readonly hoverMode: HoverMode;
   readonly scenario: PeekScenario;
   readonly haptics: boolean;
   readonly reducedMotion: boolean;
-  readonly onPeekOn: (next: boolean) => void;
+  readonly onHoverMode: (next: HoverMode) => void;
   readonly onScenario: (next: PeekScenario) => void;
   readonly onHaptics: (next: boolean) => void;
   readonly onPreview: () => void;
 }): React.JSX.Element {
   return (
-    <section aria-label="Hover Peek and v1.9 options" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section
+      aria-label="On Hover and v1.9 options"
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+    >
       <OptionCard
-        title="Hover Peek"
-        note="Rest the pointer on the closed notch for about 350 ms. On touch screens, use Preview."
+        title="On Hover"
+        note={`${HOVER_OPTIONS.find((o) => o.id === hoverMode)?.note ?? ''} On touch screens, use Preview.`}
       >
-        <Segmented<'on' | 'off'>
-          label="Hover Peek"
-          value={peekOn ? 'on' : 'off'}
-          onChange={(v) => onPeekOn(v === 'on')}
-          options={[
-            { value: 'on', label: 'On' },
-            { value: 'off', label: 'Off' },
-          ]}
+        <Segmented<HoverMode>
+          label="On Hover"
+          value={hoverMode}
+          onChange={onHoverMode}
+          options={HOVER_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
         />
         <button
           type="button"
           onClick={onPreview}
-          disabled={!peekOn}
+          disabled={hoverMode !== 'peek'}
           className="rounded-md border border-border bg-background px-3 py-1.5 text-left text-xs transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Preview the peek for 4 s
+          Preview the Peek for 4 s
         </button>
       </OptionCard>
       <OptionCard

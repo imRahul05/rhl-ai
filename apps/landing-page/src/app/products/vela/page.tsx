@@ -2,10 +2,19 @@ import * as React from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, ChevronRight, Download, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Download,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { IsoVela } from '@/components/home/iso-vela';
 import { Reveal } from '@/components/motion/reveal';
 import { VelaCoreFeaturesScroll } from '@/components/vela/vela-core-features-scroll';
+import { VelaHoverScroll } from '@/components/vela/vela-hover-scroll';
+import { VelaStatsScroll } from '@/components/vela/vela-stats-scroll';
 import { VelaPluginsDock } from '@/components/vela/vela-plugins-dock';
 import { VelaSurfacesScroll } from '@/components/vela/vela-surfaces-scroll';
 import { getVelaSizes } from '@/lib/vela-release';
@@ -14,6 +23,8 @@ import {
   VELA,
   VELA_FEATURES,
   VELA_FIRST_MINUTE,
+  VELA_PLUGIN_COUNT,
+  VELA_WHATS_NEW,
   velaInstall,
   velaSummary,
   VELA_PLUGINS,
@@ -22,7 +33,7 @@ import {
 const baseMetadata: Metadata = {
   title: 'Vela — native macOS notch companion & plugin hub · RHL AI',
   description:
-    'Native macOS notch companion for AI coding agents: zero-config hooks, subagent-aware approvals, Hover Peek, Now Playing and 12 opt-in plugins.',
+    'Native macOS notch companion for AI coding agents: zero-config hooks, subagent-aware approvals, hover-to-open, Now Playing, System Stats and 13 opt-in plugins.',
   icons: {
     icon: '/products/vela/logo.png',
     apple: '/products/vela/logo.png',
@@ -31,9 +42,9 @@ const baseMetadata: Metadata = {
 
 function buildFacts(sizes: { dmg: string; installed: string }): { value: string; label: string }[] {
   return [
-    { value: sizes.dmg, label: `DMG download (${sizes.installed} app · +10 KB all 12 plugins)` },
+    { value: sizes.dmg, label: `DMG download (${sizes.installed} installed)` },
     { value: '0%', label: 'idle CPU & zero Electron bloat' },
-    { value: '12', label: 'opt-in plugins (0 KB extra binary size)' },
+    { value: String(VELA_PLUGIN_COUNT), label: 'opt-in plugins (0% CPU when off)' },
     { value: '100%', label: 'on-device AI & AES-256 encrypted' },
   ];
 }
@@ -134,6 +145,7 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
                 Try Live Notch Demo
               </Link>
               <ExternalLink href={VELA.repo}>Source on GitHub</ExternalLink>
+              <ExternalLink href={VELA.changelog}>Changelog</ExternalLink>
             </div>
             <p className="mt-5 font-mono text-[11px] text-muted-foreground">
               {VELA.platform} · Global shortcut {VELA.shortcut} · Auto-hooks Claude Code,
@@ -161,7 +173,10 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
       </section>
 
       {/* First 60 Seconds Quick-Start Strip */}
-      <section aria-labelledby="first-minute-title" className="border-b border-border py-14 sm:py-16">
+      <section
+        aria-labelledby="first-minute-title"
+        className="border-b border-border py-14 sm:py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,11 +222,72 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
         </div>
       </section>
 
+      {/* What's new strip */}
+      <section aria-labelledby="whats-new-title" className="border-b border-border py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="label">
+                  <span className="text-primary">What&rsquo;s new</span> — v1.10 · latest release v
+                  {sizes.version}
+                </p>
+                <h2
+                  id="whats-new-title"
+                  className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
+                >
+                  Hover to open, and your Mac&rsquo;s vitals in the notch.
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <a
+                  href={VELA.changelog}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-line inline-flex items-center gap-1.5 text-foreground"
+                >
+                  <ScrollText className="size-3.5 text-primary" aria-hidden="true" />
+                  Full changelog
+                </a>
+                <a
+                  href={VELA.announcements}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-line inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Release announcements
+                  <ArrowUpRight className="size-3.5 opacity-60" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </Reveal>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VELA_WHATS_NEW.map((item, idx) => (
+              <Reveal key={item.tag} delay={idx * 0.05}>
+                <div className="flex h-full flex-col rounded-lg border border-border bg-card/70 p-5">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    {item.tag}
+                  </span>
+                  <h3 className="mt-3 text-base font-semibold tracking-tight text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Section 01: Sticky-Scroll Visual Showcase */}
       <VelaSurfacesScroll installedSize={sizes.installed} />
 
-      {/* Section 02: Sticky-Scroll Core Capabilities (11 points) */}
+      {/* Section 02: Sticky-Scroll Core Capabilities */}
       <VelaCoreFeaturesScroll features={VELA_FEATURES} />
+
+      {/* v1.10 scenes: hover-to-open and System Stats */}
+      <VelaHoverScroll />
+      <VelaStatsScroll />
 
       {/* Section 03: Scroll-Pinned Horizontal Plugin Dock (3 cards per frame) */}
       <VelaPluginsDock plugins={VELA_PLUGINS} installedSize={sizes.installed} />

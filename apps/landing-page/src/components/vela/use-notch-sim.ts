@@ -16,6 +16,9 @@ import {
   DICTATION_DEMO_WORDS,
   DICTATION_POLISHED_TEXT,
   HANDOFF_TARGETS,
+  HOVER_CLOSE_MS,
+  HOVER_COOLDOWN_MS,
+  HOVER_OPEN_MS,
   SAMPLE_MEETING_LINES,
   getVisibleTabs,
   handoffVerb,
@@ -53,9 +56,12 @@ export interface SimOperations {
   readonly stopMeeting: () => void;
   readonly copyOutput: (eventId: string) => void;
   readonly startPeekPreview: (scenario?: PeekScenario) => void;
-  readonly peekPointerEnter: (pointerType: string) => void;
-  readonly peekPointerLeave: () => void;
+  /** `card` only cancels a pending close, so moving from the notch onto the card keeps it open. */
+  readonly hoverEnter: (pointerType: string, target: HoverTarget) => void;
+  readonly hoverLeave: () => void;
 }
+
+export type HoverTarget = 'notch' | 'music' | 'card';
 
 export interface NotchSim {
   readonly state: SimState;
@@ -90,6 +96,10 @@ export function useNotchSim(stageRef: RefObject<HTMLDivElement | null>): NotchSi
   const dictationTimeoutRef = useRef<number | null>(null);
   const peekTimerRef = useRef<number | null>(null);
   const peekPreviewTimerRef = useRef<number | null>(null);
+  const hoverOpenTimerRef = useRef<number | null>(null);
+  const hoverCloseTimerRef = useRef<number | null>(null);
+  const lastCollapseRef = useRef<number>(0);
+  const prevModeRef = useRef<SimState['ui']['mode']>(state.ui.mode);
   const toastTimersRef = useRef<Set<number>>(new Set());
   const meetingLineIndexRef = useRef<number>(0);
 
@@ -342,20 +352,61 @@ export function useNotchSim(stageRef: RefObject<HTMLDivElement | null>): NotchSi
     }, PEEK_PREVIEW_MS);
   }, []);
 
-  const peekPointerEnter = useCallback((pointerType: string) => {
-    const { peek, ui } = stateRef.current;
-    if (pointerType !== 'mouse' || !peek.on || ui.mode !== 'collapsed') return;
+  const hoverEnter = useCallback((pointerType: string, target: HoverTarget) => {
+    if (pointerType !== 'mouse') return;
+    clearTimer(hoverCloseTimerRef, 'timeout');
+    if (target === 'card') return;
+    const { hover, ui } = stateRef.current;
+    if (hover.mode === 'off') return;
+
+    if (target === 'music') {
+      clearTimer(hoverOpenTimerRef, 'timeout');
+      hoverOpenTimerRef.current = window.setTimeout(() => {
+        dispatch({ type: 'music/hover-open' });
+        hoverOpenTimerRef.current = null;
+      }, HOVER_OPEN_MS);
+      return;
+    }
+    if (ui.mode !== 'collapsed') return;
     clearTimer(peekTimerRef, 'timeout');
-    peekTimerRef.current = window.setTimeout(() => {
-      dispatch({ type: 'peek/set-hover', hover: true });
-      peekTimerRef.current = null;
-    }, PEEK_DELAY_MS);
+    clearTimer(hoverOpenTimerRef, 'timeout');
+    if (hover.mode === 'peek') {
+      peekTimerRef.current = window.setTimeout(() => {
+        dispatch({ type: 'peek/set-hover', hover: true });
+        peekTimerRef.current = null;
+      }, PEEK_DELAY_MS);
+      return;
+    }
+    // Expand: ignored briefly after a collapse so Esc with the pointer on the notch stays closed.
+    if (Date.now() - lastCollapseRef.current < HOVER_COOLDOWN_MS) return;
+    hoverOpenTimerRef.current = window.setTimeout(() => {
+      dispatch({ type: 'hover/open' });
+      hoverOpenTimerRef.current = null;
+    }, HOVER_OPEN_MS);
   }, []);
 
-  const peekPointerLeave = useCallback(() => {
+  const hoverLeave = useCallback(() => {
     clearTimer(peekTimerRef, 'timeout');
+    clearTimer(hoverOpenTimerRef, 'timeout');
+    clearTimer(hoverCloseTimerRef, 'timeout');
     dispatch({ type: 'peek/set-hover', hover: false });
+    const { hover, music } = stateRef.current;
+    if (!hover.byHover && !music.cardByHover) return;
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      dispatch({ type: 'hover/close' });
+      dispatch({ type: 'music/hover-close' });
+      hoverCloseTimerRef.current = null;
+    }, HOVER_CLOSE_MS);
   }, []);
+
+  // Remember when the hub last collapsed (for the hover cooldown).
+  const uiMode = state.ui.mode;
+  useEffect(() => {
+    if (prevModeRef.current === 'expanded' && uiMode !== 'expanded') {
+      lastCollapseRef.current = Date.now();
+    }
+    prevModeRef.current = uiMode;
+  }, [uiMode]);
 
   // Clear every pending timer on unmount.
   useEffect(() => {
@@ -366,6 +417,8 @@ export function useNotchSim(stageRef: RefObject<HTMLDivElement | null>): NotchSi
       clearTimer(dictationTimeoutRef, 'timeout');
       clearTimer(peekTimerRef, 'timeout');
       clearTimer(peekPreviewTimerRef, 'timeout');
+      clearTimer(hoverOpenTimerRef, 'timeout');
+      clearTimer(hoverCloseTimerRef, 'timeout');
       toastTimers.forEach((id) => window.clearTimeout(id));
       toastTimers.clear();
     };
@@ -506,8 +559,8 @@ export function useNotchSim(stageRef: RefObject<HTMLDivElement | null>): NotchSi
       stopMeeting,
       copyOutput,
       startPeekPreview,
-      peekPointerEnter,
-      peekPointerLeave,
+      hoverEnter,
+      hoverLeave,
     }),
     [
       showToast,
@@ -525,8 +578,8 @@ export function useNotchSim(stageRef: RefObject<HTMLDivElement | null>): NotchSi
       stopMeeting,
       copyOutput,
       startPeekPreview,
-      peekPointerEnter,
-      peekPointerLeave,
+      hoverEnter,
+      hoverLeave,
     ],
   );
 

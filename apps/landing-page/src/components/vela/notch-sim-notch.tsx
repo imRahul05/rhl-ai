@@ -75,6 +75,9 @@ export function SimNotch(props: NotchSimProps): React.JSX.Element {
           side={view.bubbleSide}
           expanded={view.cardVisible}
           onClick={() => dispatch({ type: 'music/toggle-card' })}
+          onHoverChange={(hovering, pointerType) =>
+            hovering ? ops.hoverEnter(pointerType, 'music') : ops.hoverLeave()
+          }
         />
         <HapticPulse tick={state.haptics.tick} radiusClass={view.notchRadiusClass} />
         {state.peek.on && <PeekMeasurer text={view.peekText} onWing={onWing} />}
@@ -82,8 +85,10 @@ export function SimNotch(props: NotchSimProps): React.JSX.Element {
           style={
             view.peekVisible ? { width: `min(calc(100vw - 16px), ${view.peekWidth}px)` } : undefined
           }
-          onPointerEnter={(e) => ops.peekPointerEnter(e.pointerType)}
-          onPointerLeave={ops.peekPointerLeave}
+          onPointerEnter={(e) => ops.hoverEnter(e.pointerType, view.wingsInNotch ? 'music' : 'notch')}
+          onPointerLeave={ops.hoverLeave}
+          onPointerDownCapture={() => dispatch({ type: 'hover/interact' })}
+          onKeyDownCapture={() => dispatch({ type: 'hover/interact' })}
           className={`pointer-events-auto relative overflow-hidden border bg-black text-white transition-all duration-300 motion-reduce:transition-none ${view.notchRadiusClass} ${notchWidthClass(state, view)} ${notchBorderClass(state)}`}
         >
           {/* Authentic Apple MacBook Pro Hardware Camera Cutout (hidden in detached Floating Pill mode) */}

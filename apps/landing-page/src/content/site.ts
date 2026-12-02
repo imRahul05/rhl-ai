@@ -58,7 +58,7 @@ export const SITE_PAGES: SitePage[] = [
     path: '/products/vela',
     title: 'Vela',
     summary:
-      'A tiny native Swift 6 macOS notch companion for Claude Code, Antigravity, Codex & OpenCode with zero-config hooks, subagent-aware approvals, Hover Peek, 1-click Cross-Agent Handoff, on-device Apple Intelligence, and 12 opt-in plugins (incl. Now Playing) (+~10 KB total).',
+      'A tiny native Swift 6 macOS notch companion for Claude Code, Antigravity, Codex & OpenCode with zero-config hooks, subagent-aware approvals, hover-to-open notch, 1-click Cross-Agent Handoff, on-device Apple Intelligence, and 13 opt-in plugins (incl. Now Playing and System Stats).',
   },
   {
     path: '/directives',

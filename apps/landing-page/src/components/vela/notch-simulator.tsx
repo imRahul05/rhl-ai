@@ -68,17 +68,21 @@ export function NotchSimulator({
           onSourceClick={() =>
             ops.showToast(`In the app this brings ${nowPlaying.track.hostApp} to the front`)
           }
+          onHoverChange={(hovering, pointerType) =>
+            hovering ? ops.hoverEnter(pointerType, 'card') : ops.hoverLeave()
+          }
+          onInteract={() => dispatch({ type: 'music/hover-keep' })}
         />
 
         <SimControlBar {...props} />
       </div>
 
       <VelaV19Options
-        peekOn={state.peek.on}
+        hoverMode={state.hover.mode}
         scenario={state.peek.scenario}
         haptics={state.haptics.on}
         reducedMotion={reducedMotion}
-        onPeekOn={(on) => dispatch({ type: 'peek/set-on', on })}
+        onHoverMode={(mode) => dispatch({ type: 'hover/set-mode', mode })}
         onScenario={(scenario) => ops.startPeekPreview(scenario)}
         onHaptics={(on) => dispatch({ type: 'haptics/set', on })}
         onPreview={() => ops.startPeekPreview()}

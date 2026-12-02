@@ -12,11 +12,11 @@ const DMG_ASSET = 'Vela.dmg';
 const REVALIDATE_SECONDS = 3600;
 const TIMEOUT_MS = 4000;
 
-/** Last known-good values (v1.9.0), used when both network sources fail. */
+/** Last known-good values (v1.10.0), used when both network sources fail. */
 export const VELA_FALLBACK = {
-  version: '1.9.0',
-  dmgBytes: 1_673_169,
-  installedBytes: 4_333_644,
+  version: '1.10.0',
+  dmgBytes: 1_696_181,
+  installedBytes: 4_584_780,
 } as const;
 
 export interface VelaRelease {

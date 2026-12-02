@@ -10,7 +10,7 @@ import { getVelaSizes } from '@/lib/vela-release';
 export const metadata: Metadata = {
   title: 'Interactive Notch Demo — Vela',
   description:
-    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, hover the notch for Hover Peek, try subagent approvals, snooze alerts, play with Now Playing and the Liquid Glass card, test Agent Handoff, Meeting Transcriber, and Notch shapes before downloading.',
+    'Try Vela right in your browser: expand the MacBook notch with ⌥Space, hover the notch to open it (On Hover: Expand, Peek or Off), open the new System Stats tab, try subagent approvals, snooze alerts, play with Now Playing and the Liquid Glass card, test Agent Handoff, Meeting Transcriber, and Notch shapes before downloading.',
   icons: {
     icon: '/products/vela/logo.png',
     apple: '/products/vela/logo.png',
@@ -37,7 +37,7 @@ export default async function VelaDemoPage(): Promise<React.JSX.Element> {
               Try Vela in your browser
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Interactive macOS desktop simulation — try Hover Peek, subagent approvals, Snooze, turn
+              Interactive macOS desktop simulation — try On Hover, System Stats, subagent approvals, Snooze, turn
               timers, Now Playing, keyboard shortcuts, Agent Handoff, plugins, and Notch shapes
               before downloading.
             </p>
