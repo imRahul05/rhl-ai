@@ -2,12 +2,21 @@ import type { NowPlayingSettings, DesktopAppearance } from '@/components/vela/no
 import type { ApprovalStyle } from '@/components/vela/now-playing-options';
 import type { ApprovalKind, PeekScenario } from '@/components/vela/vela-v19';
 
+import {
+  DEFAULT_STATS_ORDER,
+  moveStatsCard,
+  nudgeStatsCard,
+  type StatsCardId,
+  type StatsRefreshSec,
+} from '@/components/vela/vela-stats-data';
+
 import { INITIAL_EVENTS, INITIAL_PLUGINS, INITIAL_PORTS } from './notch-simulator-config';
 import type {
   ApprovalDecision,
   BatterySimState,
   DictationSimState,
   HandoffMode,
+  HoverMode,
   InlineDrawer,
   NotchMode,
   NotchShape,
@@ -34,11 +43,14 @@ export const initialSimState: SimState = {
   music: {
     settings: { style: 'wings', layout: 'split', indicator: 'moving' },
     cardOpen: false,
+    cardByHover: false,
     desk: 'dark',
   },
   battery: { active: false, level: 100, isPluggedIn: true, fillPercent: 0 },
   dictation: { active: false, phase: 'listening', text: '', wordCount: 0, aiPolish: false },
-  peek: { on: true, scenario: 'working', hover: false, preview: false, wingPx: 90 },
+  peek: { on: false, scenario: 'working', hover: false, preview: false, wingPx: 90 },
+  hover: { mode: 'expand', byHover: false, interacted: false },
+  stats: { order: DEFAULT_STATS_ORDER, hidden: [], refreshSec: 2 },
   haptics: { on: true, tick: 0 },
   alerts: { count: 1, snoozeUntil: null },
   activity: {
@@ -97,7 +109,19 @@ export type SimAction =
   | { readonly type: 'dictation/typed'; readonly text: string; readonly wordCount?: number }
   | { readonly type: 'dictation/end' }
   // hover peek
-  | { readonly type: 'peek/set-on'; readonly on: boolean }
+  | { readonly type: 'hover/set-mode'; readonly mode: HoverMode }
+  | { readonly type: 'hover/open' }
+  | { readonly type: 'hover/close' }
+  | { readonly type: 'hover/interact' }
+  | { readonly type: 'music/hover-open' }
+  | { readonly type: 'music/hover-keep' }
+  | { readonly type: 'music/hover-close' }
+  // system stats
+  | { readonly type: 'stats/set-refresh'; readonly refreshSec: StatsRefreshSec }
+  | { readonly type: 'stats/toggle-card'; readonly id: StatsCardId }
+  | { readonly type: 'stats/move'; readonly id: StatsCardId; readonly targetId: StatsCardId }
+  | { readonly type: 'stats/nudge'; readonly id: StatsCardId; readonly delta: -1 | 1 }
+  | { readonly type: 'stats/reset' }
   | { readonly type: 'peek/set-hover'; readonly hover: boolean }
   | { readonly type: 'peek/set-wing'; readonly wingPx: number }
   | { readonly type: 'peek/preview'; readonly scenario?: PeekScenario }
@@ -217,7 +241,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         ...state,
         dictation: resetDictation(state.dictation),
         battery: resetBattery(state.battery),
-        music: { ...state.music, cardOpen: false },
+        music: { ...state.music, cardOpen: false, cardByHover: false },
+        hover: { ...state.hover, byHover: false, interacted: true },
         ui: {
           ...state.ui,
           mode: state.ui.mode === 'expanded' ? 'collapsed' : 'expanded',
@@ -227,7 +252,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     case 'notch/escape':
       return {
         ...state,
-        music: { ...state.music, cardOpen: false },
+        music: { ...state.music, cardOpen: false, cardByHover: false },
+        hover: { ...state.hover, byHover: false },
         dictation: resetDictation(state.dictation),
         ui: { ...state.ui, mode: 'collapsed', drawer: 'none' },
       };
@@ -235,7 +261,8 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       const next: SimState = {
         ...state,
         battery: resetBattery(state.battery),
-        music: { ...state.music, cardOpen: false },
+        music: { ...state.music, cardOpen: false, cardByHover: false },
+        hover: { ...state.hover, byHover: false, interacted: true },
         peek: { ...state.peek, hover: false, preview: false },
       };
       return withUi(pulse(next), { mode: 'expanded' });
@@ -245,7 +272,7 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         ...state,
         dictation: resetDictation(state.dictation),
         battery: resetBattery(state.battery),
-        music: { ...state.music, cardOpen: true },
+        music: { ...state.music, cardOpen: true, cardByHover: false },
         ui: { ...state.ui, mode: 'collapsed', drawer: 'none' },
       };
     case 'notch/open-appearance':
@@ -279,9 +306,15 @@ export function simReducer(state: SimState, action: SimAction): SimState {
     case 'music/set-desk':
       return withMusic(state, { desk: action.desk });
     case 'music/toggle-card':
-      return withMusic(state, { cardOpen: !state.music.cardOpen });
+      // Clicking while a hover-opened card is showing keeps it open instead of closing it.
+      return withMusic(state, {
+        cardOpen: state.music.cardByHover ? true : !state.music.cardOpen,
+        cardByHover: false,
+      });
     case 'music/close-card':
-      return state.music.cardOpen ? withMusic(state, { cardOpen: false }) : state;
+      return state.music.cardOpen
+        ? withMusic(state, { cardOpen: false, cardByHover: false })
+        : state;
 
     /* ---- battery ---- */
     case 'battery/start':
@@ -342,10 +375,87 @@ export function simReducer(state: SimState, action: SimAction): SimState {
       return { ...state, dictation: { ...state.dictation, active: false, text: '', wordCount: 0 } };
 
     /* ---- hover peek + haptics ---- */
-    case 'peek/set-on':
-      return action.on
-        ? withPeek(state, { on: true })
-        : withPeek(state, { on: false, hover: false, preview: false });
+    case 'hover/set-mode': {
+      const hover = { ...state.hover, mode: action.mode };
+      return action.mode === 'peek'
+        ? { ...withPeek(state, { on: true }), hover }
+        : { ...withPeek(state, { on: false, hover: false, preview: false }), hover };
+    }
+    case 'hover/open': {
+      const { ui, dictation, battery, hover } = state;
+      if (
+        hover.mode !== 'expand' ||
+        ui.mode !== 'collapsed' ||
+        dictation.active ||
+        battery.active
+      ) {
+        return state;
+      }
+      // Same path as a click, minus the haptic and the "interacted" flag.
+      return {
+        ...state,
+        music: { ...state.music, cardOpen: false, cardByHover: false },
+        hover: { ...hover, byHover: true, interacted: false },
+        ui: { ...ui, mode: 'expanded' },
+      };
+    }
+    case 'hover/interact':
+      return state.hover.byHover && !state.hover.interacted
+        ? { ...state, hover: { ...state.hover, interacted: true } }
+        : state;
+    case 'hover/close': {
+      const { hover, ui } = state;
+      if (!hover.byHover || hover.interacted || ui.mode !== 'expanded' || ui.drawer !== 'none') {
+        return state;
+      }
+      return {
+        ...state,
+        hover: { ...hover, byHover: false },
+        ui: { ...ui, mode: 'collapsed' },
+      };
+    }
+    case 'music/hover-open':
+      return state.music.cardOpen || state.ui.mode === 'expanded'
+        ? state
+        : withMusic(state, { cardOpen: true, cardByHover: true });
+    case 'music/hover-keep':
+      return state.music.cardByHover ? withMusic(state, { cardByHover: false }) : state;
+    case 'music/hover-close':
+      return state.music.cardByHover
+        ? withMusic(state, { cardOpen: false, cardByHover: false })
+        : state;
+
+    /* ---- system stats ---- */
+    case 'stats/set-refresh':
+      return { ...state, stats: { ...state.stats, refreshSec: action.refreshSec } };
+    case 'stats/toggle-card':
+      return {
+        ...state,
+        stats: {
+          ...state.stats,
+          hidden: state.stats.hidden.includes(action.id)
+            ? state.stats.hidden.filter((id) => id !== action.id)
+            : [...state.stats.hidden, action.id],
+        },
+      };
+    case 'stats/move':
+      return {
+        ...state,
+        stats: {
+          ...state.stats,
+          order: moveStatsCard(state.stats.order, action.id, action.targetId),
+        },
+      };
+    case 'stats/nudge':
+      return {
+        ...state,
+        stats: {
+          ...state.stats,
+          order: nudgeStatsCard(state.stats.order, action.id, action.delta),
+        },
+      };
+    case 'stats/reset':
+      return { ...state, stats: { ...state.stats, order: DEFAULT_STATS_ORDER, hidden: [] } };
     case 'peek/set-hover':
       return state.peek.hover === action.hover ? state : withPeek(state, { hover: action.hover });
     case 'peek/set-wing':

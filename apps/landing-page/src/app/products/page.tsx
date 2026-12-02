@@ -127,7 +127,7 @@ const PRODUCTS: ProductItem[] = [
     features: [
       'Auto-connects Claude Code, Antigravity & Codex CLI with 1-click Notch & Phone approvals',
       'On-device Meeting Transcriber (Zoom/Meet/Teams, works with AirPods) → Apple Notes',
-      'Opt-in plugins: Persistent Smart Clipboard (OCR), Dev Ports, GitHub PR/CI Badges & Cleaner',
+      'Opt-in plugins: System Stats, Persistent Smart Clipboard (OCR), Dev Ports, GitHub PR/CI Badges & Cleaner',
       'Two-finger swipe & keyboard navigation, Hide Notch toggle, 0% idle CPU & AES-256 sync',
     ],
   },

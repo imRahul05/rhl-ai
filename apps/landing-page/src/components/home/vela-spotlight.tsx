@@ -10,7 +10,18 @@ export interface VelaSpotlightProps {
   readonly sizes: VelaSizeText;
 }
 
-const SPOTLIGHT_FEATURES = VELA_FEATURES.slice(0, 5);
+/** Newest headline features first, then the original anchors. */
+const SPOTLIGHT_TAGS: readonly string[] = [
+  'On Hover',
+  'System Stats',
+  'Adapters',
+  'Approvals',
+  'Notch',
+];
+const SPOTLIGHT_FEATURES = SPOTLIGHT_TAGS.flatMap((tag) => {
+  const feature = VELA_FEATURES.find((item) => item.tag === tag);
+  return feature ? [feature] : [];
+});
 
 /** Home-page spotlight for Vela, the native macOS notch companion. */
 export function VelaSpotlight({ sizes }: VelaSpotlightProps): React.JSX.Element {

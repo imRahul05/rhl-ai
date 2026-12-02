@@ -172,7 +172,7 @@ export function CollapsedNotchButton({ state, view, dispatch }: NotchSimProps): 
             <span className="size-2 rounded-full bg-emerald-400" />
           </span>
           <span className="font-mono text-[10px] text-white/55">
-            {isRecording ? `● REC ${formatTimer(recordingSeconds)}` : 'Click or ⌥Space'}
+            {isRecording ? `● REC ${formatTimer(recordingSeconds)}` : 'Hover or ⌥Space'}
           </span>
         </div>
       )}

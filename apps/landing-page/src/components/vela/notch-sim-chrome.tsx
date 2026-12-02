@@ -241,7 +241,7 @@ export function SimControlBar({
         <span className="font-mono text-[11px] text-emerald-300">{state.toast}</span>
       ) : (
         <span className="font-mono text-[10.5px] text-white/45">
-          Hover the closed notch for Hover Peek · ⌥Space Toggle · ←/→ Tabs · ⌘↩/⌘⌫ Approve/Deny ·
+          Hover the notch (On Hover) · ⌥Space Toggle · ←/→ Tabs · ⌘↩/⌘⌫ Approve/Deny ·
           Esc Close
         </span>
       )}

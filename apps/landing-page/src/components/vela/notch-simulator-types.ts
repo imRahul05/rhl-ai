@@ -1,16 +1,18 @@
 import type { DesktopAppearance, NowPlayingSettings } from '@/components/vela/now-playing';
 import type { ApprovalStyle } from '@/components/vela/now-playing-options';
 import type { ApprovalKind, PeekScenario } from '@/components/vela/vela-v19';
+import type { StatsCardId, StatsRefreshSec } from '@/components/vela/vela-stats-data';
 
 export type NotchMode = 'collapsed' | 'approval' | 'expanded';
 export type NotchShape = 'notch' | 'square' | 'pill';
 export type NotchSize = 'compact' | 'default' | 'wide';
-export type SimTabId = 'activity' | 'ask' | 'meet' | 'ports' | 'clean';
+export type SimTabId = 'activity' | 'ask' | 'meet' | 'ports' | 'clean' | 'stats';
+export type HoverMode = 'expand' | 'peek' | 'off';
 export type InlineDrawer = 'none' | 'plugins' | 'appearance';
 export type HandoffMode = 'verify' | 'explain' | 'continue';
 export type HandoffTargetId = 'claude' | 'codex' | 'opencode' | 'antigravity';
 export type AskRoute = 'apple' | 'auto' | 'claude' | 'codex';
-export type PluginKey = 'handoff' | 'meet' | 'ports' | 'clean';
+export type PluginKey = 'handoff' | 'meet' | 'ports' | 'clean' | 'stats';
 export type ApprovalDecision = 'allow' | 'deny';
 
 export interface SimEvent {
@@ -75,6 +77,8 @@ export interface ApprovalState {
 export interface MusicState {
   readonly settings: NowPlayingSettings;
   readonly cardOpen: boolean;
+  /** True while the card is only open because the pointer is on the wings or bubble. */
+  readonly cardByHover: boolean;
   readonly desk: DesktopAppearance;
 }
 
@@ -84,6 +88,20 @@ export interface PeekState {
   readonly hover: boolean;
   readonly preview: boolean;
   readonly wingPx: number;
+}
+
+/** v1.10 On Hover setting plus the bookkeeping that decides whether a hover-opened hub auto-closes. */
+export interface HoverState {
+  readonly mode: HoverMode;
+  /** The hub is open only because of hover (no click, key press, drawer or approval since). */
+  readonly byHover: boolean;
+  readonly interacted: boolean;
+}
+
+export interface StatsState {
+  readonly order: readonly StatsCardId[];
+  readonly hidden: readonly StatsCardId[];
+  readonly refreshSec: StatsRefreshSec;
 }
 
 export interface HapticsState {
@@ -125,6 +143,8 @@ export interface SimState {
   readonly battery: BatterySimState;
   readonly dictation: DictationSimState;
   readonly peek: PeekState;
+  readonly hover: HoverState;
+  readonly stats: StatsState;
   readonly haptics: HapticsState;
   readonly alerts: AlertsState;
   readonly activity: ActivityState;

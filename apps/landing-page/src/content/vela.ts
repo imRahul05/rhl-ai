@@ -11,7 +11,12 @@ export const VELA = {
   download: 'https://github.com/imRahul05/vela/releases/latest/download/Vela.dmg',
   platform: 'macOS 26+ · Apple Silicon · Native Swift 6 & SwiftUI',
   shortcut: '⌃⌥Space',
+  changelog: 'https://github.com/imRahul05/vela/blob/main/CHANGELOG.md',
+  announcements: 'https://github.com/imRahul05/vela/discussions/categories/announcements',
 } as const;
+
+/** Number of opt-in plugins; keep in sync with the copy below. */
+export const VELA_PLUGIN_COUNT = 13;
 
 /** Display sizes injected by the server from `getVelaSizes()`; never hard-code them. */
 export interface VelaSizeText {
@@ -21,7 +26,7 @@ export interface VelaSizeText {
 }
 
 export function velaSummary(sizes: VelaSizeText): string {
-  return `A ${sizes.dmg} native Swift 6 DMG (${sizes.installed} installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with zero-config hooks and 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 12 opt-in plugins (+~10 KB total) including Now Playing, Cross-Agent Handoff & an on-device Meeting Transcriber.`;
+  return `A ${sizes.dmg} native Swift 6 DMG (${sizes.installed} installed) notch companion for macOS. Auto-connects to Claude Code, Antigravity, Codex CLI & OpenCode with zero-config hooks and 1-click Notch & Phone approvals, includes a built-in Apple Intelligence Ask bar, and expands with 13 opt-in plugins (0% CPU when off) including Now Playing, System Stats, Cross-Agent Handoff & an on-device Meeting Transcriber.`;
 }
 
 export interface VelaFeature {
@@ -81,9 +86,33 @@ export const VELA_FEATURES: VelaFeature[] = [
     ai: false,
   },
   {
+    tag: 'On Hover',
+    title: 'Hover to open: Expand, Peek or Off',
+    body: 'Rest on the collapsed notch for ~200 ms and the hub opens exactly like a click. It closes 400 ms after you leave, unless you clicked, typed or opened a drawer. The notch no longer widens on hover by default, so it stops crowding your menu bar. Prefer the old look? Switch On Hover to Peek, or Off.',
+    ai: false,
+  },
+  {
     tag: 'Hover Peek',
-    title: 'Rest on the notch for a Dynamic-Island split line',
-    body: 'Hover the collapsed notch and it answers in two wings around the camera: what on the left, state on the right. "Claude Code | working · 3m", "Song | Artist", or "All quiet | 6 adapters ready" when idle.',
+    title: 'Peek mode: a Dynamic-Island split line',
+    body: 'With On Hover set to Peek, the collapsed notch answers in two wings around the camera: what on the left, state on the right. "Claude Code | working · 3m", "Song | Artist", or "All quiet | 6 adapters ready" when idle.',
+    ai: false,
+  },
+  {
+    tag: 'Music on hover',
+    title: 'Hover the music wings and the player drops down',
+    body: 'Rest on the Now Playing wings (or the separate bubble) and the Liquid Glass card drops down. It closes 400 ms after you leave, and clicking the wings keeps it open.',
+    ai: false,
+  },
+  {
+    tag: 'System Stats',
+    title: 'System Stats live in the notch, not the menu bar',
+    body: 'An opt-in plugin with a Stats tab: Vela itself, Bluetooth and Battery up top, then CPU, Memory, GPU, Disk, Network and Sensors in balanced cards you can drag to reorder. Refresh every 1, 2 or 5 s, with an optional mini metric in the collapsed notch and optional alerts. 0% CPU when uninstalled.',
+    ai: false,
+  },
+  {
+    tag: 'Header batteries',
+    title: 'Bluetooth batteries and colored states in the header',
+    body: 'The expanded notch shows up to three Bluetooth device batteries, lowest first and colored green, yellow or red. Header buttons show their state too: the bell is green or a red slash for Do Not Disturb, and settings lights up while its drawer is open.',
     ai: false,
   },
   {
@@ -94,8 +123,8 @@ export const VELA_FEATURES: VelaFeature[] = [
   },
   {
     tag: 'Efficiency',
-    title: 'Even lower idle CPU',
-    body: 'Timers only run while visible and clipboard polling adapts to activity, so Vela stays out of the way when nothing is happening.',
+    title: 'About 1% average CPU, 36–45 MB of memory',
+    body: 'Measured on a real Mac in v1.10: status dots now run in Core Animation, tab switches no longer re-layout every frame, and Stats samples only the cards you can see. Timers only run while visible, so Vela stays out of the way when nothing is happening.',
     ai: false,
   },
 ];
@@ -241,6 +270,48 @@ export const VELA_PLUGINS: VelaPluginItem[] = [
       'Zero background polling—checks only while the Browsers tab is open',
     ],
   },
+  {
+    id: 'vela-stats',
+    tag: 'PLUGIN 12',
+    name: 'System Stats',
+    summary:
+      'A Stats tab inside the notch with the readings that matter: a Vela self-usage card, Bluetooth device batteries, Battery health, per-core CPU with top processes, Memory pressure and swap, GPU, Disk, Network and Sensors. Cards balance across two columns, drag to reorder, and refresh every 1, 2 or 5 s.',
+    highlights: [
+      'Vela itself card shows its own CPU, memory, GPU and threads, so you can see it stays near 1%',
+      'Event-driven, visibility-driven sampling: only cards on screen are read',
+      'Opt-in, 0% CPU when uninstalled; optional collapsed-notch mini metric and alerts',
+    ],
+  },
+];
+
+export interface VelaWhatsNewItem {
+  readonly tag: string;
+  readonly title: string;
+  readonly body: string;
+}
+
+/** Headline changes of v1.10, shown in the "What's new" strip. */
+export const VELA_WHATS_NEW: readonly VelaWhatsNewItem[] = [
+  {
+    tag: 'On Hover',
+    title: 'Hover opens the hub',
+    body: 'Expand (default), Peek or Off. A hover-opened hub closes 400 ms after you leave.',
+  },
+  {
+    tag: 'Music',
+    title: 'Player drops on hover',
+    body: 'Rest on the music wings or bubble and the Now Playing card drops down.',
+  },
+  {
+    tag: 'System Stats',
+    title: 'Opt-in stats in the notch',
+    body: 'Vela itself, Bluetooth, Battery, CPU, Memory, GPU, Disk, Network and Sensors. 0% CPU when uninstalled.',
+  },
+  {
+    tag: 'Performance',
+    title: 'About 1% average CPU',
+    body: '36–45 MB of memory on a real Mac. Status dots in Core Animation, no per-frame tab re-layout.',
+  },
 ];
 
 export interface VelaQuickStep {
@@ -276,9 +347,9 @@ export const VELA_FIRST_MINUTE: VelaQuickStep[] = [
 
 export function velaInstall(sizes: VelaSizeText): string[] {
   return [
-  `Download Vela.dmg (${sizes.dmg} DMG · ${sizes.installed} installed; enabling all 12 opt-in plugins adds ~10 KB total) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.`,
-  'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
-  'Vela auto-detects Claude Code, Antigravity & Codex CLI and wires their hooks on first launch (no setup), non-destructively and with a backup of your existing settings.',
-  'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',
+    `Download Vela.dmg (${sizes.dmg} DMG · ${sizes.installed} installed; opt-in plugins ship dormant and cost 0% CPU when off) and drag Vela.app into Applications. Future releases update in 1 click inside the Notch with SHA-256 verification.`,
+    'Launch Vela—it sits quietly around your MacBook notch and menubar (no Dock clutter).',
+    'Vela auto-detects Claude Code, Antigravity & Codex CLI and wires their hooks on first launch (no setup), non-destructively and with a backup of your existing settings.',
+    'Press ⌃⌥Space anytime to open the hub, click + inside the tab bar to toggle plugins, or drag the bottom-right corner to resize & reshape your notch.',
   ];
 }

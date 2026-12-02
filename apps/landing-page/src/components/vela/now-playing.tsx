@@ -304,6 +304,7 @@ export function MusicBubble({
   side,
   expanded,
   onClick,
+  onHoverChange,
 }: {
   readonly track: NowPlayingTrack;
   readonly progress: number;
@@ -311,6 +312,8 @@ export function MusicBubble({
   readonly side: 'left' | 'right';
   readonly expanded: boolean;
   readonly onClick: () => void;
+  /** Pointer entered / left the bubble (mouse only is the caller's concern). */
+  readonly onHoverChange?: (hovering: boolean, pointerType: string) => void;
 }): React.JSX.Element {
   const circumference = 2 * Math.PI * 14;
   return (
@@ -318,6 +321,8 @@ export function MusicBubble({
       type="button"
       data-np-keep=""
       onClick={onClick}
+      onPointerEnter={(e) => onHoverChange?.(true, e.pointerType)}
+      onPointerLeave={(e) => onHoverChange?.(false, e.pointerType)}
       aria-label={`Now Playing bubble: ${track.title} by ${track.artist}`}
       aria-expanded={expanded}
       tabIndex={visible ? 0 : -1}
@@ -477,11 +482,17 @@ export function NowPlayingCard({
   desk,
   controller,
   onSourceClick,
+  onHoverChange,
+  onInteract,
 }: {
   readonly open: boolean;
   readonly desk: DesktopAppearance;
   readonly controller: NowPlayingController;
   readonly onSourceClick: () => void;
+  /** Pointer entered / left the card, so a hover-opened card can stay while it is used. */
+  readonly onHoverChange?: (hovering: boolean, pointerType: string) => void;
+  /** Any press inside the card: it should stay open from now on. */
+  readonly onInteract?: () => void;
 }): React.JSX.Element {
   const { track, position, playing } = controller;
   const g = GLASS[desk];
@@ -498,6 +509,9 @@ export function NowPlayingCard({
       data-np-keep=""
       role="dialog"
       aria-label="Now Playing"
+      onPointerEnter={(e) => onHoverChange?.(true, e.pointerType)}
+      onPointerLeave={(e) => onHoverChange?.(false, e.pointerType)}
+      onPointerDownCapture={onInteract}
       inert={!open}
       className={`absolute left-1/2 top-12 z-40 w-[min(384px,calc(100%-32px))] -translate-x-1/2 rounded-[28px] border p-4 backdrop-blur-[26px] backdrop-saturate-[1.9] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,1.25,0.35,1)] motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:duration-150 ${
         open ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none -translate-y-3.5 scale-90 opacity-0'
