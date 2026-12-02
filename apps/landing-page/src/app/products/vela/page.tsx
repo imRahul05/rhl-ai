@@ -18,6 +18,8 @@ import { VelaStatsScroll } from '@/components/vela/vela-stats-scroll';
 import { VelaPluginsDock } from '@/components/vela/vela-plugins-dock';
 import { VelaSurfacesScroll } from '@/components/vela/vela-surfaces-scroll';
 import { getVelaSizes } from '@/lib/vela-release';
+import { FirstLaunchHelpLink } from '@/components/vela/first-launch/first-launch-help-link';
+import { FirstLaunchSection } from '@/components/vela/first-launch/first-launch-section';
 import { TrackedDownloadLink } from '@/components/tracked-download-link';
 import {
   VELA,
@@ -146,6 +148,7 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
               </Link>
               <ExternalLink href={VELA.repo}>Source on GitHub</ExternalLink>
               <ExternalLink href={VELA.changelog}>Changelog</ExternalLink>
+              <FirstLaunchHelpLink className="link-line text-sm text-muted-foreground transition-colors hover:text-foreground" />
             </div>
             <p className="mt-5 font-mono text-[11px] text-muted-foreground">
               {VELA.platform} · Global shortcut {VELA.shortcut} · Auto-hooks Claude Code,
@@ -292,6 +295,8 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
       {/* Section 03: Scroll-Pinned Horizontal Plugin Dock (3 cards per frame) */}
       <VelaPluginsDock plugins={VELA_PLUGINS} installedSize={sizes.installed} />
 
+      <FirstLaunchSection />
+
       {/* Section 04: Install & Privacy */}
       <section aria-labelledby="install-title" className="py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-10 gap-y-14 px-4 sm:px-6 lg:grid-cols-2">
@@ -317,6 +322,10 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
               <Download className="size-4" aria-hidden="true" />
               Vela.dmg
             </TrackedDownloadLink>
+            <p className="mt-3 text-xs text-muted-foreground">
+              macOS shows a warning on first open.{' '}
+              <FirstLaunchHelpLink className="link-line text-foreground">First launch help</FirstLaunchHelpLink>
+            </p>
           </Reveal>
 
           <Reveal delay={0.08}>

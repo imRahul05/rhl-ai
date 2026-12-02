@@ -10,6 +10,7 @@ import { ScrollProgress } from '@/components/motion/scroll-progress';
 import { Header } from '@/components/header';
 import { DynamicFavicon } from '@/components/dynamic-favicon';
 import { getPackageVersion } from '@/lib/repo';
+import { FirstLaunchHost } from '@/components/vela/first-launch/first-launch-host';
 import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: RootLayoutProps): React.JSX.Ele
               <Header version={getPackageVersion('packages/cli')} />
               {children}
               <Footer />
+              <FirstLaunchHost />
             </SmoothScrollProvider>
           </MotionProvider>
         </ThemeProvider>

@@ -1,3 +1,4 @@
+import { FirstLaunchHelpLink } from '@/components/vela/first-launch/first-launch-help-link';
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -49,6 +50,7 @@ export function VelaSpotlight({ sizes }: VelaSpotlightProps): React.JSX.Element 
       detailsHref="/products/vela"
       detailsLabel="How it works"
       secondaryAction={
+        <>
         <Link
           href="/products/vela/demo"
           className="link-line inline-flex items-center gap-1.5 px-2 pb-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -56,6 +58,8 @@ export function VelaSpotlight({ sizes }: VelaSpotlightProps): React.JSX.Element 
           <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
           Live Notch Demo
         </Link>
+        <FirstLaunchHelpLink className="link-line px-2 pb-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground" />
+        </>
       }
       footnote={`Free · ${sizes.dmg} DMG · ${VELA.platform} · source-available`}
       illustration={<IsoVela dmgLabel={sizes.dmg} />}

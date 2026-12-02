@@ -10,6 +10,11 @@ export interface TrackedDownloadLinkProps {
   children: React.ReactNode;
 }
 
+/** Vela downloads also open the first-launch guide (see FirstLaunchHost); the download itself is untouched. */
+function guideAttr(slug: string): { 'data-vela-guide'?: string } {
+  return slug === 'vela' ? { 'data-vela-guide': 'download' } : {};
+}
+
 function TrackedDownloadAnchor({
   slug,
   className,
@@ -20,7 +25,7 @@ function TrackedDownloadAnchor({
   const href = getTrackedDownloadPath(slug, ref);
 
   return (
-    <a href={href} className={className}>
+    <a href={href} className={className} {...guideAttr(slug)}>
       {children}
     </a>
   );
@@ -36,7 +41,7 @@ export function TrackedDownloadLink(props: TrackedDownloadLinkProps): React.JSX.
   return (
     <React.Suspense
       fallback={
-        <a href={fallbackHref} className={props.className}>
+        <a href={fallbackHref} className={props.className} {...guideAttr(props.slug)}>
           {props.children}
         </a>
       }
