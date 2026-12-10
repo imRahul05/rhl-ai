@@ -32,6 +32,7 @@ const COLUMNS: FooterColumn[] = [
       { label: 'Code Reviewer', href: '/skills/code-reviewer' },
       { label: 'Frontend Performance', href: '/skills/frontend-performance-engineer' },
       { label: 'PR Description Writer', href: '/skills/pr-description-writer' },
+      { label: 'Free-Tier Deploy', href: '/skills/free-tier-deploy' },
       { label: 'Directives', href: '/directives' },
       { label: 'Architecture', href: '/architecture' },
     ],
