@@ -1,0 +1,37 @@
+{
+  "name": "@rhl-ai/skill-free-tier-deploy",
+  "version": "1.0.0",
+  "description": "Free-tier deployment architect skill that estimates concurrent user capacity, renders a 3D HTML topology preview, and automates cloud or spare-device deployments",
+  "type": "module",
+  "main": "./SKILL.md",
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "examples",
+    "references",
+    "scripts"
+  ],
+  "scripts": {
+    "validate": "bash ./scripts/validate.sh"
+  },
+  "keywords": [
+    "rhl-ai",
+    "ai-skill",
+    "agent-skill",
+    "deployment",
+    "free-tier",
+    "architecture",
+    "threejs",
+    "self-hosting"
+  ],
+  "author": "Rahul Kumar",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imRahul05/rhl-ai.git",
+    "directory": "skills/free-tier-deploy"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -65,6 +65,7 @@ Pointers to supplementary guides and standards.
 | [`code-reviewer`](./code-reviewer) | `@rhl-ai/skill-code-reviewer` | Expert AI code reviewer for strict TypeScript, architecture, and performance. |
 | [`frontend-performance-engineer`](./frontend-performance-engineer) | `@rhl-ai/skill-frontend-performance-engineer` | Evidence-led frontend performance engineering. |
 | [`pr-description-writer`](./pr-description-writer) | `@rhl-ai/skill-pr-description-writer` | Rigorous PR descriptions with real verification and annotated before/after evidence. |
+| [`free-tier-deploy`](./free-tier-deploy) | `@rhl-ai/skill-free-tier-deploy` | Free-tier deployment architect with concurrency estimation, 3D HTML preview, and CLI/CI/spare-device setup. |
 
 ## Managing Skills with CLI
 
