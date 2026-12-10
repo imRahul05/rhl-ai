@@ -207,6 +207,8 @@ importers:
 
   skills/code-reviewer: {}
 
+  skills/free-tier-deploy: {}
+
   skills/frontend-performance-engineer: {}
 
   skills/pr-description-writer: {}
