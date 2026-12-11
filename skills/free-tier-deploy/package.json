@@ -1,6 +1,6 @@
 {
   "name": "@rhl-ai/skill-free-tier-deploy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Free-tier deployment architect skill that estimates concurrent user capacity, renders a 3D HTML topology preview, and automates cloud or spare-device deployments",
   "type": "module",
   "main": "./SKILL.md",
