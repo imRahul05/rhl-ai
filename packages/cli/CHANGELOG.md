@@ -1,5 +1,12 @@
 # @rhl-ai/cli
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [015ee81]
+  - @rhl-ai/skills@0.2.0
+
 ## 0.1.3
 
 ### Patch Changes
