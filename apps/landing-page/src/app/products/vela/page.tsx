@@ -150,6 +150,23 @@ export default async function VelaPage(): Promise<React.JSX.Element> {
               <ExternalLink href={VELA.changelog}>Changelog</ExternalLink>
               <FirstLaunchHelpLink className="link-line text-sm text-muted-foreground transition-colors hover:text-foreground" />
             </div>
+            <div className="mt-6">
+              <a
+                href="https://www.producthunt.com/products/vela-15?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-vela-883ee65f-c413-49ab-9487-dda9ea11a3f7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full"
+              >
+                <Image
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1355396&amp;theme=light&amp;t=1796975454600"
+                  alt="Vela - native macOS notch companion & plugin hub | Product Hunt"
+                  width={250}
+                  height={54}
+                  unoptimized
+                  className="h-auto max-w-full"
+                />
+              </a>
+            </div>
             <p className="mt-5 font-mono text-[11px] text-muted-foreground">
               {VELA.platform} · Global shortcut {VELA.shortcut} · Auto-hooks Claude Code,
               Antigravity &amp; Codex CLI.
