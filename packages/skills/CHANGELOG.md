@@ -1,5 +1,11 @@
 # @rhl-ai/skills
 
+## 0.2.0
+
+### Minor Changes
+
+- 015ee81: Add the `free-tier-deploy` skill for estimating free-tier concurrency, rendering a 3D HTML topology preview, and automating cloud or spare-device deployments.
+
 ## 0.1.2
 
 ### Patch Changes
