@@ -216,6 +216,148 @@ export default async function StatsPage({ searchParams }: StatsPageProps): Promi
         })}
       </div>
 
+      {/* LocalDrop Live Web App Usage */}
+      <section className="mt-10 rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xl font-semibold text-foreground">LocalDrop</h2>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
+                  stats.localdrop.healthStatus === 'online'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+                }`}
+              >
+                <span
+                  className={`size-1.5 rounded-full ${
+                    stats.localdrop.healthStatus === 'online'
+                      ? 'animate-pulse bg-emerald-400'
+                      : 'bg-amber-400'
+                  }`}
+                />
+                {stats.localdrop.liveDevices} live now
+              </span>
+            </div>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              imRahul05/localdrop · P2P File Sharing &amp; Video Calls (anonymous counters, 0 PII)
+            </p>
+          </div>
+          <a
+            href={stats.localdrop.appUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
+            {stats.localdrop.appUrl.replace(/^https?:\/\//, '')}
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 border-y border-border py-4 sm:grid-cols-4">
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Users (total / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.localdrop.totals.sessions}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.localdrop.today.sessions}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Peak live (all / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.localdrop.totals.peak}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.localdrop.today.peak}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Transfers (total / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.localdrop.totals.transfers}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.localdrop.today.transfers}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Calls &amp; keys (total)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.localdrop.totals.calls}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                · {stats.localdrop.totals.keys} keys
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Last 7 Days Breakdown */}
+          <div>
+            <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Last 7 days (UTC)
+            </h3>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full text-left font-mono text-xs">
+                <thead>
+                  <tr className="border-b border-border text-[10px] text-muted-foreground">
+                    <th className="py-1.5 pr-3 font-medium">Date</th>
+                    <th className="px-2 py-1.5 font-medium">Users</th>
+                    <th className="px-2 py-1.5 font-medium">Peak</th>
+                    <th className="px-2 py-1.5 font-medium">Transfers</th>
+                    <th className="px-2 py-1.5 font-medium">Calls</th>
+                    <th className="pl-2 py-1.5 font-medium">Keys</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {stats.localdrop.last7Days.map((day) => (
+                    <tr key={day.date}>
+                      <td className="py-1.5 pr-3 text-foreground">{day.date}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.sessions}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.peak}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.transfers}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.calls}</td>
+                      <td className="pl-2 py-1.5 text-muted-foreground">{day.keys}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Platform Breakdown */}
+          <div>
+            <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Device platforms
+            </h3>
+            {Object.keys(stats.localdrop.byOs).length === 0 ? (
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                No LocalDrop usage recorded in Redis yet. Add{' '}
+                <code className="text-foreground">UPSTASH_REDIS_REST_URL</code> and{' '}
+                <code className="text-foreground">UPSTASH_REDIS_REST_TOKEN</code> to Railway to
+                begin persisting daily stats.
+              </p>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Object.entries(stats.localdrop.byOs)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([osName, count]) => (
+                    <span
+                      key={osName}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs text-foreground"
+                    >
+                      <span>{osName}</span>
+                      <span className="text-muted-foreground">{count}</span>
+                    </span>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Quick Terminal Check */}
       <section className="mt-10 rounded-xl border border-border bg-card p-6">
         <h2 className="text-sm font-semibold text-foreground">Quick terminal check</h2>
