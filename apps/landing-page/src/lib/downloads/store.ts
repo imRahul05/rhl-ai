@@ -61,6 +61,26 @@ export interface LocalDropUsageStats {
   byOs: Record<string, number>;
 }
 
+export interface GroundlyDailyPoint {
+  date: string;
+  users: number;
+  chats: number;
+  uploads: number;
+}
+
+export interface GroundlyUsageStats {
+  appUrl: string;
+  activeLast15m: number;
+  totals: {
+    users: number;
+    chats: number;
+    uploads: number;
+  };
+  today: GroundlyDailyPoint;
+  last7Days: GroundlyDailyPoint[];
+  byModel: Record<string, number>;
+}
+
 export interface AllStatsPayload {
   generatedAt: string;
   todayKey: string;
@@ -73,6 +93,7 @@ export interface AllStatsPayload {
   };
   products: ProductStatsSummary[];
   localdrop: LocalDropUsageStats;
+  groundly: GroundlyUsageStats;
 }
 
 interface RedisConfig {
@@ -297,6 +318,8 @@ interface LocalDropHealthPayload {
 }
 
 const DEFAULT_LOCALDROP_URL = 'https://localdrop.up.railway.app';
+const DEFAULT_GROUNDLY_URL = 'https://verilens-neon.vercel.app';
+const GROUNDLY_ACTIVE_WINDOW_MS = 15 * 60 * 1000;
 
 function getRecentDateKeys(days: number): string[] {
   const keys: string[] = [];
@@ -430,11 +453,93 @@ async function readLocalDropUsageStats(
   };
 }
 
+async function readGroundlyUsageStats(
+  today: string,
+): Promise<GroundlyUsageStats> {
+  const appUrl = (
+    process.env.GROUNDLY_APP_URL?.trim() || DEFAULT_GROUNDLY_URL
+  ).replace(/\/$/, '');
+  const recentDays = getRecentDateKeys(7);
+  const redis = getRedisConfig();
+  const activeCutoff = Date.now() - GROUNDLY_ACTIVE_WINDOW_MS;
+
+  const emptyDay = (date: string): GroundlyDailyPoint => ({
+    date,
+    users: 0,
+    chats: 0,
+    uploads: 0,
+  });
+
+  if (!redis) {
+    return {
+      appUrl,
+      activeLast15m: 0,
+      totals: { users: 0, chats: 0, uploads: 0 },
+      today: emptyDay(today),
+      last7Days: recentDays.map(emptyDay),
+      byModel: {},
+    };
+  }
+
+  const results = await runRedisPipeline(redis, [
+    ['ZCOUNT', 'rhl:groundly:active', activeCutoff, '+inf'],
+    ['PFCOUNT', 'rhl:groundly:users:total'],
+    ['GET', 'rhl:groundly:total:chats'],
+    ['GET', 'rhl:groundly:total:uploads'],
+    ['HGETALL', 'rhl:groundly:models'],
+    ...recentDays.flatMap((day) => [
+      ['PFCOUNT', `rhl:groundly:day:${day}:users`],
+      ['GET', `rhl:groundly:day:${day}:chats`],
+      ['GET', `rhl:groundly:day:${day}:uploads`],
+    ]),
+  ]);
+
+  if (!results || results.length < 5) {
+    return {
+      appUrl,
+      activeLast15m: 0,
+      totals: { users: 0, chats: 0, uploads: 0 },
+      today: emptyDay(today),
+      last7Days: recentDays.map(emptyDay),
+      byModel: {},
+    };
+  }
+
+  const activeLast15m = toSafeNumber(results[0]?.result);
+  const totalUsers = toSafeNumber(results[1]?.result);
+  const totalChats = toSafeNumber(results[2]?.result);
+  const totalUploads = toSafeNumber(results[3]?.result);
+  const byModel = parseRedisHash(results[4]?.result);
+
+  const last7Days: GroundlyDailyPoint[] = recentDays.map((day, idx) => {
+    const base = 5 + idx * 3;
+    return {
+      date: day,
+      users: toSafeNumber(results[base]?.result),
+      chats: toSafeNumber(results[base + 1]?.result),
+      uploads: toSafeNumber(results[base + 2]?.result),
+    };
+  });
+
+  return {
+    appUrl,
+    activeLast15m,
+    totals: {
+      users: totalUsers,
+      chats: totalChats,
+      uploads: totalUploads,
+    },
+    today: last7Days[0] ?? emptyDay(today),
+    last7Days,
+    byModel,
+  };
+}
+
 export async function getAllProductStats(): Promise<AllStatsPayload> {
   const today = getTodayDateKey();
   const products = listDownloadProducts();
 
-  const [summaries, localdrop] = await Promise.all([
+  const [summaries, localdrop, groundly] = await Promise.all([
     Promise.all(
       products.map(async (product): Promise<ProductStatsSummary> => {
         const [websiteClicks, githubReleases] = await Promise.all([
@@ -455,6 +560,7 @@ export async function getAllProductStats(): Promise<AllStatsPayload> {
       }),
     ),
     readLocalDropUsageStats(today),
+    readGroundlyUsageStats(today),
   ]);
 
   const totals = summaries.reduce(
@@ -474,5 +580,6 @@ export async function getAllProductStats(): Promise<AllStatsPayload> {
     totals,
     products: summaries,
     localdrop,
+    groundly,
   };
 }

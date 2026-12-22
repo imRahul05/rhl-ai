@@ -358,6 +358,129 @@ export default async function StatsPage({ searchParams }: StatsPageProps): Promi
         </div>
       </section>
 
+      {/* Groundly Live Web App Usage */}
+      <section className="mt-6 rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xl font-semibold text-foreground">Groundly</h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-400">
+                <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+                {stats.groundly.activeLast15m} active (15m)
+              </span>
+            </div>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              imRahul05/groundly · Private Document Q&amp;A Workspace (hashed anonymous IDs, 0 PII)
+            </p>
+          </div>
+          <a
+            href={stats.groundly.appUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
+            {stats.groundly.appUrl.replace(/^https?:\/\//, '')}
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 border-y border-border py-4 sm:grid-cols-4">
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Active now (15m)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.groundly.activeLast15m}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Unique users (total / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.groundly.totals.users}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.groundly.today.users}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Questions (total / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.groundly.totals.chats}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.groundly.today.chats}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[11px] text-muted-foreground">Uploads (total / today)</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-foreground">
+              {stats.groundly.totals.uploads}
+              <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+                / {stats.groundly.today.uploads}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Last 7 Days Breakdown */}
+          <div>
+            <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Last 7 days (UTC)
+            </h3>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full text-left font-mono text-xs">
+                <thead>
+                  <tr className="border-b border-border text-[10px] text-muted-foreground">
+                    <th className="py-1.5 pr-3 font-medium">Date</th>
+                    <th className="px-2 py-1.5 font-medium">Users</th>
+                    <th className="px-2 py-1.5 font-medium">Questions</th>
+                    <th className="pl-2 py-1.5 font-medium">Uploads</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {stats.groundly.last7Days.map((day) => (
+                    <tr key={day.date}>
+                      <td className="py-1.5 pr-3 text-foreground">{day.date}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.users}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground">{day.chats}</td>
+                      <td className="pl-2 py-1.5 text-muted-foreground">{day.uploads}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Model Usage */}
+          <div>
+            <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Models used
+            </h3>
+            {Object.keys(stats.groundly.byModel).length === 0 ? (
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                No Groundly usage recorded in Redis yet. Add{' '}
+                <code className="text-foreground">UPSTASH_REDIS_REST_URL</code> and{' '}
+                <code className="text-foreground">UPSTASH_REDIS_REST_TOKEN</code> to the Groundly
+                API environment variables to begin persisting stats.
+              </p>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Object.entries(stats.groundly.byModel)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([modelName, count]) => (
+                    <span
+                      key={modelName}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs text-foreground"
+                    >
+                      <span>{modelName}</span>
+                      <span className="text-muted-foreground">{count}</span>
+                    </span>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Quick Terminal Check */}
       <section className="mt-10 rounded-xl border border-border bg-card p-6">
         <h2 className="text-sm font-semibold text-foreground">Quick terminal check</h2>
