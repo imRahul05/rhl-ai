@@ -35,6 +35,32 @@ export interface ProductStatsSummary {
   githubReleases: GitHubDownloadStats;
 }
 
+export interface LocalDropDailyPoint {
+  date: string;
+  sessions: number;
+  transfers: number;
+  calls: number;
+  keys: number;
+  peak: number;
+}
+
+export interface LocalDropUsageStats {
+  appUrl: string;
+  healthStatus: 'online' | 'unreachable';
+  liveDevices: number;
+  liveSockets: number;
+  totals: {
+    sessions: number;
+    transfers: number;
+    calls: number;
+    keys: number;
+    peak: number;
+  };
+  today: LocalDropDailyPoint;
+  last7Days: LocalDropDailyPoint[];
+  byOs: Record<string, number>;
+}
+
 export interface AllStatsPayload {
   generatedAt: string;
   todayKey: string;
@@ -46,6 +72,7 @@ export interface AllStatsPayload {
     githubDownloads: number;
   };
   products: ProductStatsSummary[];
+  localdrop: LocalDropUsageStats;
 }
 
 interface RedisConfig {
@@ -263,29 +290,172 @@ async function fetchGitHubDownloads(product: DownloadProductConfig): Promise<Git
   }
 }
 
+interface LocalDropHealthPayload {
+  status?: string;
+  clients?: number;
+  devices?: number;
+}
+
+const DEFAULT_LOCALDROP_URL = 'https://localdrop.up.railway.app';
+
+function getRecentDateKeys(days: number): string[] {
+  const keys: string[] = [];
+  const now = new Date();
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    keys.push(d.toISOString().slice(0, 10));
+  }
+  return keys;
+}
+
+async function fetchLocalDropHealth(
+  appUrl: string,
+): Promise<{ online: boolean; devices: number; clients: number }> {
+  try {
+    const response = await fetch(`${appUrl}/healthz`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!response.ok) return { online: false, devices: 0, clients: 0 };
+    const data = (await response.json()) as LocalDropHealthPayload;
+    const clients = typeof data.clients === 'number' ? data.clients : 0;
+    const devices = typeof data.devices === 'number' ? data.devices : clients;
+    return { online: data.status === 'ok', devices, clients };
+  } catch {
+    return { online: false, devices: 0, clients: 0 };
+  }
+}
+
+async function readLocalDropUsageStats(
+  today: string,
+): Promise<LocalDropUsageStats> {
+  const appUrl = (
+    process.env.LOCALDROP_APP_URL?.trim() || DEFAULT_LOCALDROP_URL
+  ).replace(/\/$/, '');
+  const recentDays = getRecentDateKeys(7);
+  const redis = getRedisConfig();
+
+  const [health, redisResults] = await Promise.all([
+    fetchLocalDropHealth(appUrl),
+    redis
+      ? runRedisPipeline(redis, [
+          ['GET', 'rhl:localdrop:total:sessions'],
+          ['GET', 'rhl:localdrop:total:transfers'],
+          ['GET', 'rhl:localdrop:total:calls'],
+          ['GET', 'rhl:localdrop:total:keys'],
+          ['GET', 'rhl:localdrop:peak'],
+          ['GET', 'rhl:localdrop:live'],
+          ['HGETALL', 'rhl:localdrop:os'],
+          ...recentDays.flatMap((day) => [
+            ['GET', `rhl:localdrop:day:${day}:sessions`],
+            ['GET', `rhl:localdrop:day:${day}:transfers`],
+            ['GET', `rhl:localdrop:day:${day}:calls`],
+            ['GET', `rhl:localdrop:day:${day}:keys`],
+            ['GET', `rhl:localdrop:day:${day}:peak`],
+          ]),
+        ])
+      : Promise.resolve(null),
+  ]);
+
+  const emptyDay = (date: string): LocalDropDailyPoint => ({
+    date,
+    sessions: 0,
+    transfers: 0,
+    calls: 0,
+    keys: 0,
+    peak: 0,
+  });
+
+  if (!redisResults || redisResults.length < 7) {
+    const todayPoint = emptyDay(today);
+    return {
+      appUrl,
+      healthStatus: health.online ? 'online' : 'unreachable',
+      liveDevices: health.devices,
+      liveSockets: health.clients,
+      totals: {
+        sessions: 0,
+        transfers: 0,
+        calls: 0,
+        keys: 0,
+        peak: health.devices,
+      },
+      today: todayPoint,
+      last7Days: recentDays.map(emptyDay),
+      byOs: {},
+    };
+  }
+
+  const totalSessions = toSafeNumber(redisResults[0]?.result);
+  const totalTransfers = toSafeNumber(redisResults[1]?.result);
+  const totalCalls = toSafeNumber(redisResults[2]?.result);
+  const totalKeys = toSafeNumber(redisResults[3]?.result);
+  const storedPeak = toSafeNumber(redisResults[4]?.result);
+  const redisLive = toSafeNumber(redisResults[5]?.result);
+  const byOs = parseRedisHash(redisResults[6]?.result);
+
+  const last7Days: LocalDropDailyPoint[] = recentDays.map((day, idx) => {
+    const base = 7 + idx * 5;
+    return {
+      date: day,
+      sessions: toSafeNumber(redisResults[base]?.result),
+      transfers: toSafeNumber(redisResults[base + 1]?.result),
+      calls: toSafeNumber(redisResults[base + 2]?.result),
+      keys: toSafeNumber(redisResults[base + 3]?.result),
+      peak: toSafeNumber(redisResults[base + 4]?.result),
+    };
+  });
+
+  const liveDevices = health.online ? health.devices : redisLive;
+  const todayPoint = last7Days[0] ?? emptyDay(today);
+
+  return {
+    appUrl,
+    healthStatus: health.online ? 'online' : 'unreachable',
+    liveDevices,
+    liveSockets: health.online ? health.clients : redisLive,
+    totals: {
+      sessions: totalSessions,
+      transfers: totalTransfers,
+      calls: totalCalls,
+      keys: totalKeys,
+      peak: Math.max(storedPeak, liveDevices),
+    },
+    today: {
+      ...todayPoint,
+      peak: Math.max(todayPoint.peak, liveDevices),
+    },
+    last7Days,
+    byOs,
+  };
+}
+
 export async function getAllProductStats(): Promise<AllStatsPayload> {
   const today = getTodayDateKey();
   const products = listDownloadProducts();
 
-  const summaries: ProductStatsSummary[] = await Promise.all(
-    products.map(async (product) => {
-      const [websiteClicks, githubReleases] = await Promise.all([
-        readWebsiteClicks(product.slug, today),
-        fetchGitHubDownloads(product),
-      ]);
+  const [summaries, localdrop] = await Promise.all([
+    Promise.all(
+      products.map(async (product): Promise<ProductStatsSummary> => {
+        const [websiteClicks, githubReleases] = await Promise.all([
+          readWebsiteClicks(product.slug, today),
+          fetchGitHubDownloads(product),
+        ]);
 
-      return {
-        slug: product.slug,
-        name: product.name,
-        repo: product.repo,
-        assetName: product.assetName,
-        productPath: product.productPath,
-        trackedPath: `/api/download/${product.slug}`,
-        websiteClicks,
-        githubReleases,
-      };
-    }),
-  );
+        return {
+          slug: product.slug,
+          name: product.name,
+          repo: product.repo,
+          assetName: product.assetName,
+          productPath: product.productPath,
+          trackedPath: `/api/download/${product.slug}`,
+          websiteClicks,
+          githubReleases,
+        };
+      }),
+    ),
+    readLocalDropUsageStats(today),
+  ]);
 
   const totals = summaries.reduce(
     (acc, item) => ({
@@ -303,5 +473,6 @@ export async function getAllProductStats(): Promise<AllStatsPayload> {
     authProtected: Boolean(process.env.STATS_SECRET?.trim()),
     totals,
     products: summaries,
+    localdrop,
   };
 }
